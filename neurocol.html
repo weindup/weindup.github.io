@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEUROCOL — Weind Up</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #000; color: #fff; font-family: "Times New Roman", Times, serif; height: 100vh; width: 100vw; overflow: hidden; display: flex; justify-content: center; align-items: center; text-align: center; user-select: none; }
+    #noise-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 1; display: none; image-rendering: pixelated; }
+
+    .axis-line { display: none; position: fixed; z-index: 6; pointer-events: none; background: rgba(255, 0, 43, 0.35); }
+    #axis-x { left: 0; right: 0; height: 1px; top: 50%; }
+    #axis-y { top: 0; bottom: 0; width: 1px; left: 50%; }
+
+    .gate-back { position: fixed; top: 16px; left: 18px; z-index: 20; font-size: 0.72rem; letter-spacing: 0.22em; text-transform: uppercase; color: #777; text-decoration: none; transition: color 0.15s; }
+    .gate-back:hover { color: #ff002b; }
+
+    .gate-slide { position: relative; z-index: 10; padding: 2rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.35rem; max-width: 440px; }
+    .gate-slide.hidden { display: none; }
+    .sys-tag { font-size: 0.72rem; letter-spacing: 0.28em; text-transform: uppercase; color: #ff002b; }
+
+    /* Sleek Minimal Epilepsy Warning Box */
+    .epilepsy-notice {
+      position: relative;
+      border: 1px solid rgba(255, 0, 43, 0.45);
+      background: rgba(255, 0, 43, 0.05);
+      padding: 0.85rem 1.1rem;
+      font-size: 0.72rem;
+      line-height: 1.55;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #d8d8d8;
+      animation: calmHazardBreath 3.4s ease-in-out infinite;
+    }
+    .epilepsy-notice strong {
+      color: #ff002b;
+      font-weight: normal;
+      letter-spacing: 0.2em;
+    }
+    @keyframes calmHazardBreath {
+      0%, 100% { border-color: rgba(255, 0, 43, 0.32); box-shadow: 0 0 0 rgba(255, 0, 43, 0); }
+      50% { border-color: rgba(255, 0, 43, 0.85); box-shadow: 0 0 18px rgba(255, 0, 43, 0.16); }
+    }
+
+    #consent-input { font-family: "Times New Roman", Times, serif; font-size: 0.72rem; background: transparent; color: #fff; border: none; border-bottom: 1px solid #333; padding: 0.35rem 0.5rem; width: 190px; text-align: center; text-transform: uppercase; letter-spacing: 0.24em; user-select: text; outline: none; }
+    #consent-input::placeholder { color: #555; }
+    #consent-input:focus { border-bottom-color: #ff002b; }
+
+    .gate-btn { font-family: "Times New Roman", Times, serif; font-size: 0.72rem; background: transparent; color: #fff; border: 1px solid #333; padding: 0.45rem 1.4rem; cursor: pointer; text-transform: uppercase; letter-spacing: 0.24em; transition: border-color 0.15s, color 0.15s; }
+    .gate-btn:hover { border-color: #ff002b; color: #ff002b; }
+    #enter-btn:disabled { color: #333; border-color: #222; cursor: not-allowed; }
+    #enter-btn:disabled:hover { color: #333; border-color: #222; }
+
+    .hud-corner { display: none; position: fixed; z-index: 25; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(255, 255, 255, 0.78); mix-blend-mode: difference; pointer-events: none; }
+    #hud-tl { top: 16px; left: 18px; text-align: left; }
+    #hud-tr { top: 16px; right: 18px; text-align: right; }
+    #hud-bl { bottom: 16px; left: 18px; text-align: left; }
+    #hud-br { bottom: 16px; right: 18px; text-align: right; color: #ff002b; mix-blend-mode: normal; }
+
+    body.is-active #slide-1, body.is-active #slide-2, body.is-active .gate-back { display: none; }
+    body.is-active #noise-canvas, body.is-active .hud-corner, body.is-active .axis-line { display: block; }
+    body.is-active { cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://w3.org' width='28' height='28' viewBox='0 0 28 28'><circle cx='14' cy='14' r='9' fill='none' stroke='%23ff002b' stroke-width='1'/><line x1='14' y1='0' x2='14' y2='7' stroke='white' stroke-width='1'/><line x1='14' y1='21' x2='14' y2='28' stroke='white' stroke-width='1'/><line x1='0' y1='14' x2='7' y2='14' stroke='white' stroke-width='1'/><line x1='21' y1='14' x2='28' y2='14' stroke='white' stroke-width='1'/><circle cx='14' cy='14' r='1' fill='%23ff002b'/></svg>") 14 14, crosshair; }
+  </style>
+</head>
+<body>
+  <a href="index.html?from=neurocol" class="gate-back">← WEIND UP</a>
+  <div id="axis-x" class="axis-line"></div>
+  <div id="axis-y" class="axis-line"></div>
+
+  <div id="slide-1" class="gate-slide">
+    <span class="sys-tag">NEUROCOL // PHOTOSENSITIVE EPILEPSY &amp; AUDIO HAZARD</span>
+    <button id="understand-btn" class="gate-btn" type="button">I Understand</button>
+  </div>
+
+  <div id="slide-2" class="gate-slide hidden">
+    <span class="sys-tag">NEUROCOL // LIABILITY CONFIRMATION</span>
+    <div class="epilepsy-notice">
+      <strong>[!] SEIZURE &amp; AUDIO WARNING</strong><br />
+      Rapid high-contrast strobing &amp; harsh frequencies ahead. Click anywhere or press ESC to abort.
+    </div>
+    <input id="consent-input" type="text" placeholder="I UNDERSTAND" autocomplete="off" spellcheck="false" />
+    <button id="enter-btn" class="gate-btn" type="button" disabled>Enter</button>
+  </div>
+
+  <div id="hud-tl" class="hud-corner">NEUROCOL // CLICK TO ABORT</div>
+  <div id="hud-tr" class="hud-corner">0.00 dBFS // 00:00.0</div>
+  <div id="hud-bl" class="hud-corner">X: 0000 // Y: 0000</div>
+  <div id="hud-br" class="hud-corner">BATCH: STANDBY</div>
+  <canvas id="noise-canvas"></canvas>
+  <script>
+    const slide1 = document.getElementById("slide-1");
+    const slide2 = document.getElementById("slide-2");
+    const understandBtn = document.getElementById("understand-btn");
+    const consentInput = document.getElementById("consent-input");
+    const enterBtn = document.getElementById("enter-btn");
+    const canvas = document.getElementById("noise-canvas");
+    const ctx = canvas.getContext("2d", { willReadFrequently: false });
+    const axisX = document.getElementById("axis-x");
+    const axisY = document.getElementById("axis-y");
+    const hudTr = document.getElementById("hud-tr");
+    const hudBl = document.getElementById("hud-bl");
+    const hudBr = document.getElementById("hud-br");
+
+    let isRunning = false;
+    let animFrame = null;
+    let batchTimer = null;
+    let driftTimer = null;
+    let sessionStartTime = 0;
+    let currentBatch = "MOSH_MELT";
+    let prevBatchFamily = "";
+    let prevBuffer32 = null;
+    let exitGravity = 0;
+
+    let audioCtx = null;
+    let masterGain = null;
+    let analyser = null;
+    let subOsc = null, subModOsc = null, subModGain = null, subGain = null;
+    let droneOscA = null, droneOscB = null, droneFilter = null, droneGain = null;
+    let noiseSource = null, staticGain = null;
+    let fmCarrier = null, fmMod = null, fmModGain = null, fmGain = null;
+    let rfOsc = null, rfFilter = null, rfGain = null;
+
+    understandBtn.addEventListener("click", function () {
+      slide1.classList.add("hidden");
+      slide2.classList.remove("hidden");
+      consentInput.value = "";
+      enterBtn.disabled = true;
+      consentInput.focus();
+    });
+
+    function syncGate() {
+      const ok = consentInput.value.trim().toUpperCase() === "I UNDERSTAND";
+      enterBtn.disabled = !ok;
+    }
+    consentInput.addEventListener("input", syncGate);
+    consentInput.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" && !enterBtn.disabled) { e.preventDefault(); startSession(); }
+    });
+    enterBtn.addEventListener("click", function () {
+      if (!enterBtn.disabled) startSession();
+    });
+
+    function resizeCanvas() {
+      canvas.width = Math.max(1, Math.floor(window.innerWidth * 0.5));
+      canvas.height = Math.max(1, Math.floor(window.innerHeight * 0.5));
+      prevBuffer32 = null;
+    }
+    window.addEventListener("resize", resizeCanvas);
+
+    window.addEventListener("mousemove", function (e) {
+      if (!isRunning) return;
+      if (axisX) axisX.style.top = e.clientY + "px";
+      if (axisY) axisY.style.left = e.clientX + "px";
+      if (hudBl) hudBl.textContent = "X: " + String(Math.round(e.clientX)).padStart(4, "0") + " // Y: " + String(Math.round(e.clientY)).padStart(4, "0");
+    }, { passive: true });
+
+    window.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && isRunning) abortSession();
+    });
+    document.addEventListener("click", function (e) {
+      if (!isRunning) return;
+      if (e.target.closest(".gate-slide") || e.target.closest(".gate-back")) return;
+      abortSession();
+    });
+
+    function makeTubeFuzzCurve(amount) {
+      const n = 2048;
+      const curve = new Float32Array(n);
+      const drive = 1 + amount * 8;
+      for (let i = 0; i < n; i++) {
+        const x = (i * 2) / (n - 1) - 1;
+        const asym = x >= 0 ? Math.tanh(x * drive * 1.2) : Math.tanh(x * drive * 0.85) * 0.94;
+        curve[i] = asym + 0.05 * Math.sin(x * Math.PI * 4);
+      }
+      return curve;
+    }
+
+    function initAudioEngine() {
+      if (audioCtx) return;
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioContextClass();
+
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = 0.78;
+
+      const fuzzShaper = audioCtx.createWaveShaper();
+      fuzzShaper.curve = makeTubeFuzzCurve(1.6);
+      fuzzShaper.oversample = "2x";
+
+      const subWeightShelf = audioCtx.createBiquadFilter();
+      subWeightShelf.type = "lowshelf";
+      subWeightShelf.frequency.value = 75;
+      subWeightShelf.gain.value = 10;
+
+      const presenceShelf = audioCtx.createBiquadFilter();
+      presenceShelf.type = "highshelf";
+      presenceShelf.frequency.value = 2400;
+      presenceShelf.gain.value = 7;
+
+      const ceilingClip = audioCtx.createDynamicsCompressor();
+      ceilingClip.threshold.value = -6;
+      ceilingClip.knee.value = 6;
+      ceilingClip.ratio.value = 12;
+      ceilingClip.attack.value = 0.002;
+      ceilingClip.release.value = 0.08;
+
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 1024;
+      analyser.smoothingTimeConstant = 0.25;
+
+      masterGain.connect(fuzzShaper);
+      fuzzShaper.connect(subWeightShelf);
+      subWeightShelf.connect(presenceShelf);
+      presenceShelf.connect(ceilingClip);
+      ceilingClip.connect(analyser);
+      analyser.connect(audioCtx.destination);
+
+      const len = audioCtx.sampleRate * 3;
+      const buffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      noiseSource = audioCtx.createBufferSource();
+      noiseSource.buffer = buffer;
+      noiseSource.loop = true;
+
+      subOsc = audioCtx.createOscillator(); subOsc.type = "sine"; subOsc.frequency.value = 36;
+      subModOsc = audioCtx.createOscillator(); subModOsc.type = "triangle"; subModOsc.frequency.value = 4.5;
+      subModGain = audioCtx.createGain(); subModGain.gain.value = 9;
+      subGain = audioCtx.createGain(); subGain.gain.value = 0.28;
+      subModOsc.connect(subModGain); subModGain.connect(subOsc.frequency); subOsc.connect(subGain); subGain.connect(masterGain);
+
+      droneOscA = audioCtx.createOscillator(); droneOscA.type = "sawtooth"; droneOscA.frequency.value = 55;
+      droneOscB = audioCtx.createOscillator(); droneOscB.type = "sawtooth"; droneOscB.frequency.value = 57.5;
+      droneFilter = audioCtx.createBiquadFilter(); droneFilter.type = "lowpass"; droneFilter.frequency.value = 620; droneFilter.Q.value = 6;
+      droneGain = audioCtx.createGain(); droneGain.gain.value = 0.34;
+      droneOscA.connect(droneFilter); droneOscB.connect(droneFilter); droneFilter.connect(droneGain); droneGain.connect(masterGain);
+
+      const staticFilter = audioCtx.createBiquadFilter(); staticFilter.type = "bandpass"; staticFilter.frequency.value = 2600; staticFilter.Q.value = 0.6;
+      staticGain = audioCtx.createGain(); staticGain.gain.value = 0.38;
+      noiseSource.connect(staticFilter); staticFilter.connect(staticGain); staticGain.connect(masterGain);
+
+      fmCarrier = audioCtx.createOscillator(); fmCarrier.type = "square"; fmCarrier.frequency.value = 740;
+      fmMod = audioCtx.createOscillator(); fmMod.type = "sawtooth"; fmMod.frequency.value = 135;
+      fmModGain = audioCtx.createGain(); fmModGain.gain.value = 720;
+      fmGain = audioCtx.createGain(); fmGain.gain.value = 0.32;
+      fmMod.connect(fmModGain); fmModGain.connect(fmCarrier.frequency); fmCarrier.connect(fmGain); fmGain.connect(masterGain);
+
+      rfOsc = audioCtx.createOscillator(); rfOsc.type = "triangle"; rfOsc.frequency.value = 1850;
+      rfFilter = audioCtx.createBiquadFilter(); rfFilter.type = "bandpass"; rfFilter.frequency.value = 2200; rfFilter.Q.value = 7;
+      rfGain = audioCtx.createGain(); rfGain.gain.value = 0.34;
+      rfOsc.connect(rfFilter); rfFilter.connect(rfGain); rfGain.connect(masterGain);
+
+      noiseSource.start(); subOsc.start(); subModOsc.start(); droneOscA.start(); droneOscB.start(); fmCarrier.start(); fmMod.start(); rfOsc.start();
+    }
+    function applyBatchAudio(batchName) {
+      if (!audioCtx || !masterGain) return;
+      const now = audioCtx.currentTime;
+      let sG = 0.26, dG = 0.34, nG = 0.36, fG = 0.30, rG = 0.32;
+      if (batchName === "MOSH_MELT") {
+        sG = 0.34; dG = 0.48; nG = 0.14; fG = 0.16; rG = 0.14;
+      } else if (batchName === "CRIMSON_BURST") {
+        sG = 0.22; dG = 0.30; nG = 0.42; fG = 0.56; rG = 0.52;
+      } else if (batchName === "STATIC_GRIT") {
+        sG = 0.24; dG = 0.32; nG = 0.58; fG = 0.28; rG = 0.44;
+      } else if (batchName === "FILAMENT_SCREECH") {
+        sG = 0.20; dG = 0.26; nG = 0.25; fG = 0.58; rG = 0.48;
+      }
+      if (subGain) subGain.gain.setTargetAtTime(sG, now, 0.03);
+      if (droneGain) droneGain.gain.setTargetAtTime(dG, now, 0.03);
+      if (staticGain) staticGain.gain.setTargetAtTime(nG, now, 0.025);
+      if (fmGain) fmGain.gain.setTargetAtTime(fG, now, 0.02);
+      if (rfGain) rfGain.gain.setTargetAtTime(rG, now, 0.02);
+      masterGain.gain.cancelScheduledValues(now);
+      masterGain.gain.setTargetAtTime(0.80, now, 0.025);
+    }
+
+    function triggerAutonomousDrift() {
+      if (driftTimer) clearTimeout(driftTimer);
+      if (!isRunning || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      if (subOsc) subOsc.frequency.setTargetAtTime(24 + Math.random() * 32, now, 0.05 + Math.random() * 0.22);
+      if (droneOscA && droneOscB && droneFilter) {
+        const base = 44 + Math.random() * 44;
+        droneOscA.frequency.setTargetAtTime(base, now, 0.05 + Math.random() * 0.28);
+        droneOscB.frequency.setTargetAtTime(base + 0.5 + Math.random() * 3.8, now, 0.05 + Math.random() * 0.28);
+        droneFilter.frequency.setTargetAtTime(180 + Math.random() * 1400, now, 0.03 + Math.random() * 0.18);
+      }
+      if (fmCarrier && fmMod && fmModGain) {
+        fmCarrier.frequency.setTargetAtTime(280 + Math.random() * 2800, now, 0.015 + Math.random() * 0.12);
+        fmMod.frequency.setTargetAtTime(45 + Math.random() * 780, now, 0.015 + Math.random() * 0.12);
+        fmModGain.gain.setTargetAtTime(380 + Math.random() * 1700, now, 0.02 + Math.random() * 0.14);
+      }
+      if (rfOsc && rfFilter) {
+        rfOsc.frequency.setTargetAtTime(820 + Math.random() * 4400, now, 0.02 + Math.random() * 0.16);
+        rfFilter.frequency.setTargetAtTime(900 + Math.random() * 4100, now, 0.02 + Math.random() * 0.16);
+      }
+      driftTimer = setTimeout(triggerAutonomousDrift, Math.floor(80 + Math.random() * 320));
+    }
+
+    function scheduleNextBatch() {
+      if (batchTimer) clearTimeout(batchTimer);
+      if (!isRunning) return;
+      const batches = [
+        { id: "MOSH_MELT",        family: "mosh",  ms: 1400 + Math.random() * 1400 },
+        { id: "CRIMSON_BURST",    family: "burst", ms: 420  + Math.random() * 580  },
+        { id: "STATIC_GRIT",      family: "noise", ms: 650  + Math.random() * 850  },
+        { id: "FILAMENT_SCREECH", family: "line",  ms: 520  + Math.random() * 750  }
+      ].filter(function (b) { return b.family !== prevBatchFamily; });
+
+      const pick = batches[Math.floor(Math.random() * batches.length)];
+      currentBatch = pick.id;
+      prevBatchFamily = pick.family;
+      applyBatchAudio(currentBatch);
+      batchTimer = setTimeout(scheduleNextBatch, Math.floor(pick.ms));
+    }
+
+    function updateTelemetryHud(energy) {
+      const elapsed = Math.max(0, (performance.now() - sessionStartTime) / 1000);
+      const mins = String(Math.floor(elapsed / 60)).padStart(2, "0");
+      const secs = (elapsed % 60).toFixed(1).padStart(4, "0");
+      const db = energy <= 0 ? "-INF" : (20 * Math.log10(Math.min(1.0, Math.max(0.001, energy * 0.82)))).toFixed(2);
+      const sr = audioCtx ? (audioCtx.sampleRate / 1000).toFixed(1) + "kHz" : "48.0kHz";
+      hudTr.textContent = db + " dBFS // " + sr + " // " + mins + ":" + secs;
+      hudBr.textContent = "BATCH: " + currentBatch;
+    }
+
+    function startSession() {
+      if (isRunning) return;
+      exitGravity = 0;
+      canvas.style.opacity = "1";
+      resizeCanvas();
+      initAudioEngine();
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+      isRunning = true;
+      sessionStartTime = performance.now();
+      document.body.classList.add("is-active");
+      scheduleNextBatch();
+      triggerAutonomousDrift();
+      drawBatchedChamber();
+    }
+
+    function abortSession() {
+      if (!isRunning) return;
+      isRunning = false;
+      if (batchTimer) clearTimeout(batchTimer);
+      if (driftTimer) clearTimeout(driftTimer);
+      if (animFrame) cancelAnimationFrame(animFrame);
+
+      if (masterGain && audioCtx) {
+        const now = audioCtx.currentTime;
+        masterGain.gain.cancelScheduledValues(now);
+        masterGain.gain.setTargetAtTime(0.0001, now, 0.25);
+      }
+
+      currentBatch = "MOSH_MELT";
+      const meltStart = performance.now();
+      function runExitMelt() {
+        const progress = Math.min(1, (performance.now() - meltStart) / 1200);
+        exitGravity = 12 + progress * 48;
+        isRunning = true;
+        drawBatchedChamber();
+        isRunning = false;
+        canvas.style.opacity = String(Math.max(0.15, 1 - progress * 0.85));
+        if (progress < 1) {
+          requestAnimationFrame(runExitMelt);
+        } else {
+          exitGravity = 0;
+          window.location.href = "index.html?from=neurocol";
+        }
+      }
+      requestAnimationFrame(runExitMelt);
+    }
+    function drawBatchedChamber() {
+      if (!isRunning) return;
+      animFrame = requestAnimationFrame(drawBatchedChamber);
+
+      const w = canvas.width, h = canvas.height, totalPixels = w * h;
+      if (!prevBuffer32 || prevBuffer32.length !== totalPixels) {
+        prevBuffer32 = new Uint32Array(totalPixels);
+        prevBuffer32.fill(0xff000000);
+      }
+
+      const imgData = ctx.createImageData(w, h);
+      const buffer32 = new Uint32Array(imgData.data.buffer);
+
+      if (!analyser) {
+        buffer32.fill(0xff000000);
+        ctx.putImageData(imgData, 0, 0);
+        return;
+      }
+
+      const freqBins = analyser.frequencyBinCount;
+      const timeData = new Uint8Array(freqBins);
+      const freqData = new Uint8Array(freqBins);
+      analyser.getByteTimeDomainData(timeData);
+      analyser.getByteFrequencyData(freqData);
+
+      let bassSum = 0, trebleSum = 0, waveSum = 0;
+      for (let b = 0; b < 16; b++) bassSum += freqData[b];
+      for (let t = 180; t < 340; t++) trebleSum += freqData[t];
+      for (let i = 0; i < timeData.length; i += 4) {
+        const d = timeData[i] - 128;
+        waveSum += d * d;
+      }
+      const bassLevel = (bassSum / 16) / 255;
+      const trebleLevel = (trebleSum / 160) / 255;
+      const rms = Math.sqrt(waveSum / (timeData.length / 4)) / 128;
+      updateTelemetryHud(Math.min(1.2, rms * 2.5));
+
+      const isMosh = currentBatch === "MOSH_MELT";
+      const isBurst = currentBatch === "CRIMSON_BURST";
+      const isStatic = currentBatch === "STATIC_GRIT";
+      const isFilament = currentBatch === "FILAMENT_SCREECH";
+
+      const macroSize = isMosh ? 16 : 24;
+      const smearStrength = isMosh
+        ? ((14 + bassLevel * 38) | 0)
+        : (isFilament ? 2 : ((4 + bassLevel * 12) | 0));
+      const driftAngle = audioCtx ? audioCtx.currentTime * 1.7 : 0;
+      const globalDx = exitGravity > 0 ? 0 : ((Math.cos(driftAngle) * smearStrength * 0.8) | 0);
+      const globalDy = exitGravity > 0 ? (-exitGravity | 0) : ((Math.sin(driftAngle * 1.25) * smearStrength * 0.8) | 0);
+
+      for (let by = 0; by < h; by += macroSize) {
+        const waveShift = exitGravity > 0 ? 0 : (((timeData[(by >> 1) & 511] - 128) / 128 * smearStrength) | 0);
+        const maxBy = Math.min(h, by + macroSize);
+
+        for (let bx = 0; bx < w; bx += macroSize) {
+          const specBin = freqData[((bx >> 3) + (by >> 3)) & 511] / 255;
+          const freezeBlock = exitGravity === 0 && isMosh && specBin < 0.24 && Math.random() > 0.3;
+          const dx = freezeBlock ? 0 : (globalDx + waveShift + (exitGravity > 0 ? 0 : (((Math.random() - 0.5) * smearStrength) | 0)));
+          const dy = freezeBlock ? 0 : (globalDy + (exitGravity > 0 ? 0 : (((specBin - 0.5) * smearStrength * 1.6) | 0)));
+          const maxBx = Math.min(w, bx + macroSize);
+
+          for (let py = by; py < maxBy; py++) {
+            let srcY = py + dy;
+            if (srcY < 0) srcY = 0;
+            else if (srcY >= h) srcY = h - 1;
+            const dstRow = py * w;
+            const srcRow = srcY * w;
+
+            for (let px = bx; px < maxBx; px++) {
+              let srcX = px + dx;
+              if (srcX < 0) srcX = 0;
+              else if (srcX >= w) srcX = w - 1;
+              buffer32[dstRow + px] = prevBuffer32[srcRow + srcX];
+            }
+          }
+        }
+      }
+
+      const injectChance = exitGravity > 0
+        ? 0
+        : (isMosh ? 0.015 : (isBurst ? (0.45 + trebleLevel * 0.35) : (isStatic ? 0.55 : 0.06)));
+      const bw = isBurst ? 8 : (isStatic ? 3 : 6);
+      const bh = isBurst ? 3 : (isStatic ? 3 : 6);
+      const huePhase = audioCtx ? audioCtx.currentTime * 6.0 : 0;
+      let seed = (Math.random() * 0xffffffff) >>> 0;
+
+      for (let y = 0; y < h; y += bh) {
+        const rowTear = (isBurst && Math.random() > 0.78) ? ((Math.random() * 90) | 0) : 0;
+        const rowWave = timeData[(y + rowTear) & 511];
+
+        for (let x = 0; x < w; x += bw) {
+          seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5;
+          if (((seed & 255) / 255) > injectChance) continue;
+
+          const spec = freqData[((x >> 2) + rowTear) & 511] / 255;
+          const raw = (((seed >>> 8) & 255) * 0.55) + (rowWave * 0.25) + (spec * 255 * 0.20);
+          let base = (((raw - 128) * 1.65) + 128) | 0;
+          if (base > 255) base = 255;
+          if (base < 0) base = 0;
+          base = base > 128 ? 255 : 0;
+
+          let r = base, g = base, b = base;
+          if (isBurst && base > 0 && Math.random() > 0.38) {
+            r = 255; g = 0; b = 43;
+          } else if (isStatic && Math.random() > 0.45) {
+            const angle = huePhase + (spec * 6.283) + (y * 0.03);
+            r = (Math.sin(angle) * 127.5 + 127.5) | 0;
+            g = (Math.sin(angle + 2.094) * 127.5 + 127.5) | 0;
+            b = (Math.sin(angle + 4.188) * 127.5 + 127.5) | 0;
+          }
+
+          const packed = 0xff000000 | (b << 16) | (g << 8) | r;
+          const maxY = Math.min(h, y + bh), maxX = Math.min(w, x + bw);
+          for (let py = y; py < maxY; py++) {
+            const rowOffset = py * w;
+            for (let px = x; px < maxX; px++) {
+              buffer32[rowOffset + px] = packed;
+            }
+          }
+        }
+      }
+
+      if (exitGravity === 0 && (isFilament || isBurst)) {
+        const midY = (h * 0.5) | 0;
+        const amp = h * (isFilament ? (0.28 + trebleLevel * 0.65) : (0.16 + trebleLevel * 0.4));
+        for (let x = 0; x < w; x++) {
+          const sample = (timeData[(x * 2) & 511] - 128) / 128;
+          let py = (midY + sample * amp) | 0;
+          if (py < 0) py = 0;
+          if (py >= h) py = h - 1;
+          buffer32[py * w + x] = (Math.abs(sample) > 0.42) ? 0xff2b00ff : 0xffffffff;
+        }
+      }
+
+      prevBuffer32.set(buffer32);
+      ctx.putImageData(imgData, 0, 0);
+    }
+  </script>
+</body>
+</html>
