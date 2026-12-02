@@ -6,21 +6,20 @@
   <title>NEUROCOL — Weind Up</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { background: #000; color: #fff; font-family: "Times New Roman", Times, serif; height: 100vh; width: 100vw; overflow: hidden; display: flex; justify-content: center; align-items: center; text-align: center; user-select: none; }
+    html, body { background: #000; color: #fff; font-family: "Times New Roman", Times, serif; height: 100vh; width: 100vw; overflow: hidden; display: flex; justify-content: center; align-items: center; text-align: center; user-select: none; }
     #noise-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 1; display: none; image-rendering: pixelated; }
 
     .axis-line { display: none; position: fixed; z-index: 6; pointer-events: none; background: rgba(255, 0, 43, 0.35); }
     #axis-x { left: 0; right: 0; height: 1px; top: 50%; }
     #axis-y { top: 0; bottom: 0; width: 1px; left: 50%; }
 
-    .gate-back { position: fixed; top: 16px; left: 18px; z-index: 20; font-size: 0.72rem; letter-spacing: 0.22em; text-transform: uppercase; color: #777; text-decoration: none; transition: color 0.15s; }
+    .gate-back { position: fixed; top: 16px; left: 18px; z-index: 20; font-size: 0.72rem; letter-spacing: 0.22em; text-transform: uppercase; color: #777; text-decoration: none; transition: color 0.15s; cursor: pointer; }
     .gate-back:hover { color: #ff002b; }
 
     .gate-slide { position: relative; z-index: 10; padding: 2rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.35rem; max-width: 440px; }
     .gate-slide.hidden { display: none; }
     .sys-tag { font-size: 0.72rem; letter-spacing: 0.28em; text-transform: uppercase; color: #ff002b; }
 
-    /* Sleek Minimal Epilepsy Warning Box */
     .epilepsy-notice {
       position: relative;
       border: 1px solid rgba(255, 0, 43, 0.45);
@@ -33,11 +32,7 @@
       color: #d8d8d8;
       animation: calmHazardBreath 3.4s ease-in-out infinite;
     }
-    .epilepsy-notice strong {
-      color: #ff002b;
-      font-weight: normal;
-      letter-spacing: 0.2em;
-    }
+    .epilepsy-notice strong { color: #ff002b; font-weight: normal; letter-spacing: 0.2em; }
     @keyframes calmHazardBreath {
       0%, 100% { border-color: rgba(255, 0, 43, 0.32); box-shadow: 0 0 0 rgba(255, 0, 43, 0); }
       50% { border-color: rgba(255, 0, 43, 0.85); box-shadow: 0 0 18px rgba(255, 0, 43, 0.16); }
@@ -61,10 +56,13 @@
     body.is-active #slide-1, body.is-active #slide-2, body.is-active .gate-back { display: none; }
     body.is-active #noise-canvas, body.is-active .hud-corner, body.is-active .axis-line { display: block; }
     body.is-active { cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://w3.org' width='28' height='28' viewBox='0 0 28 28'><circle cx='14' cy='14' r='9' fill='none' stroke='%23ff002b' stroke-width='1'/><line x1='14' y1='0' x2='14' y2='7' stroke='white' stroke-width='1'/><line x1='14' y1='21' x2='14' y2='28' stroke='white' stroke-width='1'/><line x1='0' y1='14' x2='7' y2='14' stroke='white' stroke-width='1'/><line x1='21' y1='14' x2='28' y2='14' stroke='white' stroke-width='1'/><circle cx='14' cy='14' r='1' fill='%23ff002b'/></svg>") 14 14, crosshair; }
+
+    html.is-melting, body.is-melting { background: transparent !important; }
+    body.is-melting .hud-corner, body.is-melting .axis-line { display: none !important; }
   </style>
 </head>
 <body>
-  <a href="index.html?from=neurocol" class="gate-back">← WEIND UP</a>
+  <a href="index.html" id="gate-back" class="gate-back">← WEIND UP</a>
   <div id="axis-x" class="axis-line"></div>
   <div id="axis-y" class="axis-line"></div>
 
@@ -91,6 +89,7 @@
   <script>
     const slide1 = document.getElementById("slide-1");
     const slide2 = document.getElementById("slide-2");
+    const gateBack = document.getElementById("gate-back");
     const understandBtn = document.getElementById("understand-btn");
     const consentInput = document.getElementById("consent-input");
     const enterBtn = document.getElementById("enter-btn");
@@ -120,6 +119,13 @@
     let noiseSource = null, staticGain = null;
     let fmCarrier = null, fmMod = null, fmModGain = null, fmGain = null;
     let rfOsc = null, rfFilter = null, rfGain = null;
+
+    gateBack.addEventListener("click", function (e) {
+      if (window.parent !== window) {
+        e.preventDefault();
+        window.parent.postMessage("neurocol-closed", "*");
+      }
+    });
 
     understandBtn.addEventListener("click", function () {
       slide1.classList.add("hidden");
@@ -334,6 +340,8 @@
       if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
       isRunning = true;
       sessionStartTime = performance.now();
+      document.documentElement.classList.remove("is-melting");
+      document.body.classList.remove("is-melting");
       document.body.classList.add("is-active");
       scheduleNextBatch();
       triggerAutonomousDrift();
@@ -350,23 +358,36 @@
       if (masterGain && audioCtx) {
         const now = audioCtx.currentTime;
         masterGain.gain.cancelScheduledValues(now);
-        masterGain.gain.setTargetAtTime(0.0001, now, 0.25);
+        masterGain.gain.setTargetAtTime(0.0001, now, 0.22);
+      }
+
+      document.documentElement.classList.add("is-melting");
+      document.body.classList.add("is-melting");
+      if (window.parent !== window) {
+        window.parent.postMessage("neurocol-melting", "*");
       }
 
       currentBatch = "MOSH_MELT";
       const meltStart = performance.now();
       function runExitMelt() {
-        const progress = Math.min(1, (performance.now() - meltStart) / 1200);
-        exitGravity = 12 + progress * 48;
+        const progress = Math.min(1, (performance.now() - meltStart) / 1350);
+        exitGravity = 10 + progress * 55;
         isRunning = true;
         drawBatchedChamber();
         isRunning = false;
-        canvas.style.opacity = String(Math.max(0.15, 1 - progress * 0.85));
+
+        const fade = 1 - Math.pow(progress, 1.35);
+        canvas.style.opacity = String(Math.max(0, fade));
+
         if (progress < 1) {
           requestAnimationFrame(runExitMelt);
         } else {
           exitGravity = 0;
-          window.location.href = "index.html?from=neurocol";
+          if (window.parent !== window) {
+            window.parent.postMessage("neurocol-closed", "*");
+          } else {
+            window.location.href = "index.html";
+          }
         }
       }
       requestAnimationFrame(runExitMelt);
