@@ -18,8 +18,8 @@ resizeCanvas();
 
 const palette = ['#6b84ff', '#4a63e8', '#00f0ff', '#ff2a85', '#ff002b', '#161b33'];
 
-function triggerMoshBurst(intensity = 28, duration = 220) {
-  moshEnergy = Math.min(52, moshEnergy + intensity);
+function triggerMoshBurst(intensity = 28, duration = 240) {
+  moshEnergy = Math.min(54, moshEnergy + intensity);
 
   if (logoStage) {
     logoStage.classList.add('glitch-spike');
@@ -123,41 +123,38 @@ function decodeButtonsSequence(baseDelay = 220, stagger = 140, totalFrames = 14)
   });
 }
 
-// Initial boot decode
 decodeButtonsSequence(220, 140, 14);
-
 function launchSeamlessChamber(url) {
   if (activeChamberFrame) return;
   const iframe = document.createElement('iframe');
   iframe.src = url;
   iframe.allow = 'autoplay';
-  iframe.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;border:none;z-index:9999;background:transparent;';
+  iframe.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;border:none;z-index:9999;background:transparent;opacity:0;transition:opacity 0.28s ease;';
   document.body.appendChild(iframe);
   activeChamberFrame = iframe;
+  requestAnimationFrame(() => { iframe.style.opacity = '1'; });
   iframe.focus();
 }
 
-// Listen for NEUROCOL melt signals so homepage glitches back up underneath the dissolving canvas
 window.addEventListener('message', (e) => {
   if (e.data === 'neurocol-melting') {
     typed = '';
     updateTypingState();
-    moshEnergy = 50;
-    triggerMoshBurst(48, 1250);
+    moshEnergy = 54;
+    triggerMoshBurst(52, 1550);
 
     if (typeHud) {
       typeHud.style.transition = 'none';
-      typeHud.style.transform = 'translateX(-18px) skewX(14deg)';
+      typeHud.style.transform = 'translateX(-22px) skewX(16deg)';
       typeHud.style.opacity = '0';
       setTimeout(() => {
-        typeHud.style.transition = 'transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.2), opacity 0.4s ease';
+        typeHud.style.transition = 'transform 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2), opacity 0.45s ease';
         typeHud.style.transform = 'translateX(0) skewX(0deg)';
         typeHud.style.opacity = '1';
-      }, 260);
+      }, 320);
     }
 
-    // Re-emerge and decode buttons while NEUROCOL melts away over top
-    decodeButtonsSequence(240, 110, 18);
+    decodeButtonsSequence(300, 120, 20);
   } else if (e.data === 'neurocol-closed') {
     if (activeChamberFrame) {
       activeChamberFrame.remove();
@@ -172,10 +169,10 @@ buttons.forEach((btn) => {
     const href = btn.getAttribute('href');
     if (!href || href.startsWith('#')) return;
     e.preventDefault();
-    triggerMoshBurst(35);
+    triggerMoshBurst(38);
 
     if (href.indexOf('neurocol.html') !== -1) {
-      setTimeout(() => launchSeamlessChamber(href), 180);
+      setTimeout(() => launchSeamlessChamber(href), 160);
     } else {
       setTimeout(() => { window.location.href = href; }, 220);
     }
