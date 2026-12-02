@@ -1,9 +1,16 @@
 const canvas = document.getElementById('mosh-canvas');
 const ctx = canvas.getContext('2d');
 const logoStage = document.getElementById('logo-stage');
+const typeHud = document.querySelector('.type-hud');
 let w, h;
 let moshEnergy = 20;
 let spikeTimer;
+
+const params = new URLSearchParams(window.location.search);
+const returningFromMosh = params.get('from') === 'neurocol';
+if (returningFromMosh && window.history.replaceState) {
+  window.history.replaceState({}, document.title, window.location.pathname);
+}
 
 function resizeCanvas() {
   w = canvas.width = window.innerWidth;
@@ -14,23 +21,37 @@ function resizeCanvas() {
 window.addEventListener('resize', resizeCanvas);
 resizeCanvas();
 
-const palette = ['#6b84ff', '#4a63e8', '#00f0ff', '#ff2a85', '#161b33'];
+const palette = ['#6b84ff', '#4a63e8', '#00f0ff', '#ff2a85', '#ff002b', '#161b33'];
 
-function triggerMoshBurst(intensity = 28) {
-  moshEnergy = Math.min(45, moshEnergy + intensity);
+function triggerMoshBurst(intensity = 28, duration = 220) {
+  moshEnergy = Math.min(48, moshEnergy + intensity);
 
   if (logoStage) {
     logoStage.classList.add('glitch-spike');
     clearTimeout(spikeTimer);
-    spikeTimer = setTimeout(() => logoStage.classList.remove('glitch-spike'), 220);
+    spikeTimer = setTimeout(() => logoStage.classList.remove('glitch-spike'), duration);
   }
 
-  for (let i = 0; i < 14; i++) {
+  for (let i = 0; i < 16; i++) {
     ctx.fillStyle = palette[Math.floor(Math.random() * palette.length)];
-    ctx.globalAlpha = 0.28;
-    ctx.fillRect(Math.random() * w, Math.random() * h, 30 + Math.random() * 180, 8 + Math.random() * 48);
+    ctx.globalAlpha = 0.32;
+    ctx.fillRect(Math.random() * w, Math.random() * h, 35 + Math.random() * 200, 8 + Math.random() * 54);
   }
   ctx.globalAlpha = 1;
+}
+
+if (returningFromMosh) {
+  moshEnergy = 46;
+  triggerMoshBurst(45, 750);
+  if (typeHud) {
+    typeHud.style.transform = 'translateX(-14px) skewX(12deg)';
+    typeHud.style.opacity = '0.35';
+    setTimeout(() => {
+      typeHud.style.transition = 'transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2), opacity 0.3s ease';
+      typeHud.style.transform = 'translateX(0) skewX(0deg)';
+      typeHud.style.opacity = '1';
+    }, 180);
+  }
 }
 
 function renderMosh() {
@@ -94,12 +115,15 @@ buttons.forEach((btn, idx) => {
   const targetText = btn.dataset.label || btn.textContent.trim();
   btn.dataset.label = targetText;
 
+  const baseDelay = returningFromMosh ? 90 : 220;
+  const stagger = returningFromMosh ? 85 : 140;
+
   setTimeout(() => {
     btn.classList.add('emerged');
-    triggerMoshBurst(10);
+    triggerMoshBurst(returningFromMosh ? 18 : 10);
 
     let frame = 0;
-    const totalFrames = 14;
+    const totalFrames = returningFromMosh ? 18 : 14;
     const interval = setInterval(() => {
       frame++;
       const revealCount = Math.floor((frame / totalFrames) * targetText.length);
@@ -115,8 +139,8 @@ buttons.forEach((btn, idx) => {
         clearInterval(interval);
         renderButtonLabel(btn, '');
       }
-    }, 35);
-  }, 220 + idx * 140);
+    }, 32);
+  }, baseDelay + idx * stagger);
 
   btn.addEventListener('click', (e) => {
     const href = btn.getAttribute('href');
