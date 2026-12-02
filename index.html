@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weind Up</title>
+  <link rel="preconnect" href="https://googleapis.com" />
+  <link rel="preconnect" href="https://gstatic.com" crossorigin />
+  <link href="https://googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <canvas id="mosh-canvas"></canvas>
+  <div class="scanlines"></div>
+
+  <header class="hero">
+    <a href="/" class="logo-glitch-stage" id="logo-stage" aria-label="Weind Up Home">
+      <img class="logo-layer-magenta" src="logo.png" alt="" aria-hidden="true" />
+      <img class="logo-base" src="logo.png" alt="Weind Up" />
+      <img class="logo-layer-cyan" src="logo.png" alt="" aria-hidden="true" />
+    </a>
+
+    <div class="type-hud" aria-live="polite">
+      <span class="prompt">&gt;_</span>
+      <span id="typed-buffer"></span>
+      <span id="type-placeholder">type a page name or click</span>
+      <span class="cursor"></span>
+    </div>
+
+    <nav class="nav-mosh" id="nav-mosh" aria-label="Main Navigation">
+      <a href="#posts" class="mosh-btn" data-label="All Posts">All Posts</a>
+      <a href="drums.html" class="mosh-btn" data-label="Drums">Drums</a>
+      <a href="guns.html" class="mosh-btn" data-label="Guns">Guns</a>
+      <a href="thoughts.html" class="mosh-btn" data-label="Thoughts">Thoughts</a>
+      <a href="neurocol.html" class="mosh-btn" data-label="NEUROCOL">NEUROCOL</a>
+      <a href="noise.html" class="mosh-btn" data-label="Noise Gen">Noise Gen</a>
+    </nav>
+
+    <a href="#posts" class="scroll-cue">↓ scroll down ↓</a>
+  </header>
+
+  <main id="posts" class="feed-wrap">
+    <article class="post">
+      <h2>SIGNAL ONLINE</h2>
+      <p>Welcome to Weind Up. Type any page name on your keyboard to filter and launch, or scroll down for logs, audio experiments, and synths.</p>
+      <div class="post-meta">
+        <span>#system #init</span>
+      </div>
+    </article>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
