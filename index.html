@@ -34,22 +34,12 @@
       66% { transform: translate(-2px, -1px); }
       100% { transform: translate(0, 0); }
     }
-
-    .scanlines.is-flash {
-      background: repeating-linear-gradient(
-        to bottom,
-        rgba(0, 240, 255, 0.14) 0px,
-        rgba(255, 42, 133, 0.14) 2px,
-        transparent 3px,
-        transparent 4px
-      ) !important;
-    }
   </style>
 </head>
 <body>
 
   <canvas id="mosh-canvas"></canvas>
-  <div class="scanlines" id="scanlines"></div>
+  <div class="scanlines"></div>
 
   <main class="hero-locked">
     <div class="orbital-stage">
@@ -58,16 +48,16 @@
       <nav class="orbit-wing arc-left" aria-label="Writing and Hobbies">
         <span class="wing-label">// LOGS &amp; HOBBIES</span>
         <div class="orbit-node">
-          <a href="#slot1" class="mosh-btn" data-label="slot1" data-wip="1">?</a>
+          <a href="posts.html" class="mosh-btn" data-label="?" data-wip="1">?</a>
         </div>
         <div class="orbit-node">
-          <a href="#slot2" class="mosh-btn" data-label="slot2" data-wip="1">?</a>
+          <a href="drums.html" class="mosh-btn" data-label="?" data-wip="1">?</a>
         </div>
         <div class="orbit-node">
-          <a href="#slot3" class="mosh-btn" data-label="slot3" data-wip="1">?</a>
+          <a href="guns.html" class="mosh-btn" data-label="?" data-wip="1">?</a>
         </div>
         <div class="orbit-node">
-          <a href="#slot4" class="mosh-btn" data-label="slot4" data-wip="1">?</a>
+          <a href="thoughts.html" class="mosh-btn" data-label="?" data-wip="1">?</a>
         </div>
       </nav>
 
@@ -79,7 +69,7 @@
           <img class="logo-layer-cyan" src="logo.png" alt="" aria-hidden="true" />
         </a>
 
-        <div class="type-hud" id="type-hud" aria-live="polite">
+        <div class="type-hud" aria-live="polite">
           <span class="prompt">&gt;_</span>
           <span id="typed-buffer"></span>
           <span id="type-placeholder">type a page or click</span>
@@ -100,7 +90,7 @@
           <a href="idm11.html" class="mosh-btn gizmo-btn" data-label="IDM11 Processer">IDM11 Processer</a>
         </div>
         <div class="orbit-node">
-          <a href="#slot5" class="mosh-btn gizmo-btn" data-label="slot5" data-wip="1">?</a>
+          <a href="synth.html" class="mosh-btn gizmo-btn" data-label="?" data-wip="1">?</a>
         </div>
       </nav>
 
@@ -108,7 +98,6 @@
   </main>
 
   <script>
-    // 1. Matrix Curtain Drain when returning from Oryctolagus cuniculus
     if (window.location.search.indexOf('matrix=1') !== -1) {
       history.replaceState(null, '', window.location.pathname);
       const c = document.createElement('canvas');
@@ -140,7 +129,6 @@
       })();
     }
 
-    // 2. Loud Bleepy Glitch SFX + Inline Terminal Under-Construction Glitch
     let uiAudioCtx = null;
     function playGlitchBleep() {
       try {
@@ -168,33 +156,29 @@
       } catch (e) {}
     }
 
-    const typeHud = document.getElementById('type-hud');
-    const typedBuffer = document.getElementById('typed-buffer');
-    const typePlaceholder = document.getElementById('type-placeholder');
-    const scanlines = document.getElementById('scanlines');
     let wipResetTimer = null;
-
     function triggerInlineWip(btnEl) {
       clearTimeout(wipResetTimer);
       playGlitchBleep();
-
-      typeHud.classList.add('is-wip');
-      typePlaceholder.style.display = 'none';
-      typedBuffer.textContent = 'UNDER CONSTRUCTION';
-
-      scanlines.classList.add('is-flash');
-      setTimeout(() => scanlines.classList.remove('is-flash'), 220);
-
+      const hud = document.querySelector('.type-hud');
+      const buf = document.getElementById('typed-buffer');
+      const ph = document.getElementById('type-placeholder');
+      if (hud && buf && ph) {
+        hud.classList.add('is-wip');
+        ph.style.display = 'none';
+        buf.textContent = 'UNDER CONSTRUCTION';
+      }
       if (btnEl) {
         btnEl.classList.remove('is-bleeping');
         void btnEl.offsetWidth;
         btnEl.classList.add('is-bleeping');
       }
-
       wipResetTimer = setTimeout(() => {
-        typeHud.classList.remove('is-wip');
-        typedBuffer.textContent = '';
-        typePlaceholder.style.display = '';
+        if (hud && buf && ph) {
+          hud.classList.remove('is-wip');
+          buf.textContent = '';
+          ph.style.display = '';
+        }
         if (btnEl) btnEl.classList.remove('is-bleeping');
       }, 1650);
     }
