@@ -39,9 +39,42 @@
       content: "?" !important;
     }
 
+    /* Smooth non-blocking floating pop-up above the terminal */
+    #wip-popup {
+      position: fixed;
+      left: 50%;
+      bottom: clamp(4.6rem, 11vh, 6.8rem);
+      z-index: 9000;
+      transform: translate(-50%, 12px) scale(0.96);
+      opacity: 0;
+      pointer-events: none;
+      background: rgba(7, 8, 15, 0.9);
+      backdrop-filter: blur(6px);
+      border: 1px solid #6b84ff;
+      padding: 0.65rem 1.25rem;
+      font-family: 'Space Mono', monospace;
+      text-align: center;
+      box-shadow: -2px 0 0 rgba(255, 42, 133, 0.75), 2px 0 0 rgba(0, 240, 255, 0.75), 0 0 24px rgba(107, 132, 255, 0.32);
+      transition: opacity 0.24s cubic-bezier(0.16, 1, 0.3, 1), transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    #wip-popup.is-open {
+      opacity: 1;
+      transform: translate(-50%, 0) scale(1);
+    }
+
+    .wip-popup-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: #eef1ff;
+      text-shadow: -1.5px 0 0 #ff2a85, 1.5px 0 0 #00f0ff;
+    }
+
     .type-hud.is-wip {
       border-color: #ff2a85 !important;
       box-shadow: -3px 0 0 rgba(255, 42, 133, 0.8), 3px 0 0 rgba(0, 240, 255, 0.8), 0 0 22px rgba(255, 42, 133, 0.35) !important;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     .type-hud.is-wip #typed-buffer {
@@ -71,6 +104,10 @@
   <canvas id="mosh-canvas"></canvas>
   <div class="scanlines"></div>
 
+  <div id="wip-popup" aria-live="polite">
+    <div class="wip-popup-label">// UNDER CONSTRUCTION</div>
+  </div>
+
   <main class="hero-locked">
     <div class="orbital-stage">
 
@@ -78,16 +115,16 @@
       <nav class="orbit-wing arc-left" aria-label="Writing and Hobbies">
         <span class="wing-label">// LOGS &amp; HOBBIES</span>
         <div class="orbit-node">
-          <a href="posts.html" class="mosh-btn" data-label="wip1" data-wip="1">?</a>
+          <a href="#wip" class="mosh-btn" data-label="wip1" data-wip="1">?</a>
         </div>
         <div class="orbit-node">
-          <a href="drums.html" class="mosh-btn" data-label="wip2" data-wip="1">?</a>
+          <a href="#wip" class="mosh-btn" data-label="wip2" data-wip="1">?</a>
         </div>
         <div class="orbit-node">
-          <a href="guns.html" class="mosh-btn" data-label="wip3" data-wip="1">?</a>
+          <a href="#wip" class="mosh-btn" data-label="wip3" data-wip="1">?</a>
         </div>
         <div class="orbit-node">
-          <a href="thoughts.html" class="mosh-btn" data-label="wip4" data-wip="1">?</a>
+          <a href="#wip" class="mosh-btn" data-label="wip4" data-wip="1">?</a>
         </div>
       </nav>
 
@@ -120,7 +157,7 @@
           <a href="idm11.html" class="mosh-btn gizmo-btn" data-label="IDM11 Processer">IDM11 Processer</a>
         </div>
         <div class="orbit-node">
-          <a href="synth.html" class="mosh-btn gizmo-btn" data-label="wip5" data-wip="1">?</a>
+          <a href="#wip" class="mosh-btn gizmo-btn" data-label="wip5" data-wip="1">?</a>
         </div>
       </nav>
 
@@ -186,10 +223,15 @@
       } catch (e) {}
     }
 
+    const wipPopup = document.getElementById('wip-popup');
     let wipResetTimer = null;
+
     function triggerInlineWip(btnEl) {
       clearTimeout(wipResetTimer);
       playGlitchBleep();
+
+      if (wipPopup) wipPopup.classList.add('is-open');
+
       const hud = document.querySelector('.type-hud');
       const buf = document.getElementById('typed-buffer');
       const ph = document.getElementById('type-placeholder');
@@ -204,15 +246,17 @@
         btnEl.classList.add('is-bleeping');
       }
       wipResetTimer = setTimeout(() => {
+        if (wipPopup) wipPopup.classList.remove('is-open');
         if (hud && buf && ph) {
           hud.classList.remove('is-wip');
           buf.textContent = '';
           ph.style.display = '';
         }
         if (btnEl) btnEl.classList.remove('is-bleeping');
-      }, 1650);
+      }, 1500);
     }
 
+    // Capture-phase listener stops script.js from ever navigating or reloading on '?' clicks
     document.querySelectorAll('a.mosh-btn[data-wip="1"]').forEach((btn) => {
       btn.textContent = '?';
       new MutationObserver(() => {
@@ -221,8 +265,9 @@
 
       btn.addEventListener('click', (e) => {
         e.preventDefault();
+        e.stopImmediatePropagation();
         triggerInlineWip(btn);
-      });
+      }, true);
     });
 
     if (window.location.search.indexOf('wip=1') !== -1) {
