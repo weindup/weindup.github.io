@@ -206,6 +206,13 @@
       });
     });
 
+    window.addEventListener('hashchange', () => {
+      if (window.location.hash === '#wip') {
+        history.replaceState(null, '', window.location.pathname);
+        triggerInlineWip(null);
+      }
+    });
+
     if (window.location.search.indexOf('wip=1') !== -1) {
       history.replaceState(null, '', window.location.pathname);
       setTimeout(() => triggerInlineWip(null), 120);
