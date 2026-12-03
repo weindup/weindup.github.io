@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <title>Weind Up</title>
   <link rel="preconnect" href="https://googleapis.com" />
   <link rel="preconnect" href="https://gstatic.com" crossorigin />
@@ -90,7 +93,7 @@
 
       <!-- CENTER CORE: GLITCH LOGO + TYPABLE TERMINAL -->
       <div class="center-core">
-        <a href="/" class="logo-glitch-stage" id="logo-stage" aria-label="Weind Up Home">
+        <a href="./" class="logo-glitch-stage" id="logo-stage" aria-label="Weind Up Home">
           <img class="logo-layer-magenta" src="logo.png" alt="" aria-hidden="true" />
           <img class="logo-base" src="logo.png" alt="Weind Up" />
           <img class="logo-layer-cyan" src="logo.png" alt="" aria-hidden="true" />
@@ -126,7 +129,7 @@
 
   <script>
     if (window.location.search.indexOf('matrix=1') !== -1) {
-      history.replaceState(null, '', window.location.pathname);
+      history.replaceState(null, '', './');
       const c = document.createElement('canvas');
       c.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;z-index:9999;pointer-events:none;';
       document.body.appendChild(c);
@@ -223,7 +226,7 @@
     });
 
     if (window.location.search.indexOf('wip=1') !== -1) {
-      history.replaceState(null, '', window.location.pathname);
+      history.replaceState(null, '', './');
       setTimeout(() => triggerInlineWip(null), 120);
     }
   </script>
