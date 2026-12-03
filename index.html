@@ -57,7 +57,7 @@
           <a href="neurocol.html" class="mosh-btn gizmo-btn" data-label="NEUROCOL">NEUROCOL</a>
         </div>
         <div class="orbit-node">
-          <a href="noise.html" class="mosh-btn gizmo-btn" data-label="Noise Gen">Noise Gen</a>
+          <a href="oryctolagus-cuniculus.html" class="mosh-btn gizmo-btn" data-label="Oryctolagus cuniculus">Oryctolagus cuniculus</a>
         </div>
         <div class="orbit-node">
           <a href="idm11.html" class="mosh-btn gizmo-btn" data-label="IDM11 Processer">IDM11 Processer</a>
@@ -70,6 +70,38 @@
     </div>
   </main>
 
+  <script>
+    if (window.location.search.indexOf('matrix=1') !== -1) {
+      history.replaceState(null, '', window.location.pathname);
+      const c = document.createElement('canvas');
+      c.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;z-index:9999;pointer-events:none;';
+      document.body.appendChild(c);
+      const x = c.getContext('2d');
+      const w = c.width = window.innerWidth;
+      const h = c.height = window.innerHeight;
+      const cols = Math.floor(w / 18);
+      const g = '01φπΔΩΣ⬡◈✦✧⊕⊗†‡';
+      const head = new Array(cols).fill(0).map(() => -Math.floor(Math.random() * 14));
+      let frame = 0;
+      (function drain() {
+        x.clearRect(0, 0, w, h);
+        x.font = '15px monospace';
+        let active = false;
+        for (let i = 0; i < cols; i++) {
+          const yTop = head[i] * 18;
+          if (yTop < h) active = true;
+          for (let r = Math.max(0, head[i]); r * 18 < h + 18; r++) {
+            x.fillStyle = r === head[i] ? '#e8f5ee' : (Math.random() < 0.12 ? '#d4621c' : '#00ff66');
+            x.fillText(g[(i + r + frame) % g.length], i * 18, r * 18);
+          }
+          head[i] += 2;
+        }
+        frame++;
+        if (active) requestAnimationFrame(drain);
+        else c.remove();
+      })();
+    }
+  </script>
   <script src="script.js?v=5"></script>
 </body>
 </html>
