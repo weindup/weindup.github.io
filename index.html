@@ -38,37 +38,6 @@
       content: "?" !important;
     }
 
-    #wip-popup {
-      position: fixed;
-      left: 50%;
-      bottom: clamp(4.6rem, 11vh, 6.8rem);
-      z-index: 9000;
-      transform: translate(-50%, 12px) scale(0.96);
-      opacity: 0;
-      pointer-events: none;
-      background: rgba(7, 8, 15, 0.92);
-      backdrop-filter: blur(6px);
-      border: 1px solid #6b84ff;
-      padding: 0.65rem 1.25rem;
-      font-family: 'Space Mono', monospace;
-      text-align: center;
-      box-shadow: -2px 0 0 rgba(255, 42, 133, 0.75), 2px 0 0 rgba(0, 240, 255, 0.75), 0 0 24px rgba(107, 132, 255, 0.32);
-      transition: opacity 0.24s cubic-bezier(0.16, 1, 0.3, 1), transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    #wip-popup.is-open {
-      opacity: 1;
-      transform: translate(-50%, 0) scale(1);
-    }
-
-    .wip-popup-label {
-      font-size: 0.76rem;
-      font-weight: 700;
-      letter-spacing: 0.16em;
-      color: #eef1ff;
-      text-shadow: -1.5px 0 0 #ff2a85, 1.5px 0 0 #00f0ff;
-    }
-
     .type-hud.is-wip {
       border-color: #ff2a85 !important;
       box-shadow: -3px 0 0 rgba(255, 42, 133, 0.8), 3px 0 0 rgba(0, 240, 255, 0.8), 0 0 22px rgba(255, 42, 133, 0.35) !important;
@@ -101,10 +70,6 @@
 
   <canvas id="mosh-canvas"></canvas>
   <div class="scanlines"></div>
-
-  <div id="wip-popup" aria-live="polite">
-    <div class="wip-popup-label">// UNDER CONSTRUCTION</div>
-  </div>
 
   <main class="hero-locked">
     <div class="orbital-stage">
@@ -221,14 +186,11 @@
       } catch (e) {}
     }
 
-    const wipPopup = document.getElementById('wip-popup');
     let wipResetTimer = null;
 
     function triggerInlineWip(btnEl) {
       clearTimeout(wipResetTimer);
       playGlitchBleep();
-
-      if (wipPopup) wipPopup.classList.add('is-open');
 
       const hud = document.querySelector('.type-hud');
       const buf = document.getElementById('typed-buffer');
@@ -244,7 +206,6 @@
         btnEl.classList.add('is-bleeping');
       }
       wipResetTimer = setTimeout(() => {
-        if (wipPopup) wipPopup.classList.remove('is-open');
         if (hud && buf && ph) {
           hud.classList.remove('is-wip');
           buf.textContent = '';
@@ -254,7 +215,6 @@
       }, 1500);
     }
 
-    // Intercept at window capture phase before document/script.js can trigger any navigation
     window.addEventListener('click', (e) => {
       const btn = e.target.closest('a.mosh-btn[data-wip="1"]');
       if (!btn) return;
