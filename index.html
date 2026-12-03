@@ -9,87 +9,47 @@
   <link href="https://googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css?v=9" />
   <style>
-    #wip-toast {
-      position: fixed;
-      inset: 0;
-      z-index: 9998;
-      display: grid;
-      place-items: center;
-      background: rgba(7, 8, 15, 0.72);
-      backdrop-filter: blur(4px);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.18s ease;
+    .type-hud.is-wip {
+      border-color: #ff2a85 !important;
+      box-shadow: -3px 0 0 rgba(255, 42, 133, 0.8), 3px 0 0 rgba(0, 240, 255, 0.8), 0 0 22px rgba(255, 42, 133, 0.35) !important;
     }
 
-    #wip-toast.is-visible {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .wip-box {
-      border: 1px solid #6b84ff;
-      background: #07080f;
-      padding: 1.35rem 1.85rem;
-      text-align: center;
-      font-family: 'Space Mono', monospace;
-      box-shadow: -3px 0 0 rgba(255, 42, 133, 0.75), 3px 0 0 rgba(0, 240, 255, 0.75), 0 0 28px rgba(107, 132, 255, 0.35);
-      max-width: 90vw;
-    }
-
-    .wip-sub {
-      font-size: 0.7rem;
-      letter-spacing: 0.18em;
-      color: #7f8ab8;
-      margin-bottom: 0.45rem;
-      text-transform: uppercase;
-    }
-
-    .wip-title {
-      font-size: 1.05rem;
+    .type-hud.is-wip #typed-buffer {
+      color: #00f0ff;
       font-weight: 700;
-      letter-spacing: 0.16em;
-      color: #eef1ff;
+      letter-spacing: 0.14em;
       text-shadow: -2px 0 0 #ff2a85, 2px 0 0 #00f0ff;
-      margin-bottom: 0.85rem;
     }
 
-    .wip-bar-track {
-      width: 100%;
-      height: 2px;
-      background: rgba(107, 132, 255, 0.25);
-      overflow: hidden;
+    .mosh-btn.is-bleeping {
+      border-color: #ff2a85 !important;
+      color: #00f0ff !important;
+      text-shadow: -2px 0 0 #ff2a85, 2px 0 0 #00f0ff;
+      animation: btnBleepJitter 0.28s steps(2) 2;
     }
 
-    .wip-bar-fill {
-      height: 100%;
-      width: 100%;
-      background: #00f0ff;
-      transform-origin: left;
+    @keyframes btnBleepJitter {
+      0% { transform: translate(-3px, 1px); }
+      33% { transform: translate(3px, -1px); }
+      66% { transform: translate(-2px, -1px); }
+      100% { transform: translate(0, 0); }
     }
 
-    #wip-toast.is-visible .wip-bar-fill {
-      animation: wipShrink 1.75s linear forwards;
-    }
-
-    @keyframes wipShrink {
-      from { transform: scaleX(1); }
-      to { transform: scaleX(0); }
+    .scanlines.is-flash {
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(0, 240, 255, 0.14) 0px,
+        rgba(255, 42, 133, 0.14) 2px,
+        transparent 3px,
+        transparent 4px
+      ) !important;
     }
   </style>
 </head>
 <body>
 
   <canvas id="mosh-canvas"></canvas>
-  <div class="scanlines"></div>
-
-  <div id="wip-toast" aria-live="assertive">
-    <div class="wip-box">
-      <div class="wip-sub" id="wip-node">// NODE_UNBUILT</div>
-      <div class="wip-title">UNDER CONSTRUCTION</div>
-      <div class="wip-bar-track"><div class="wip-bar-fill"></div></div>
-    </div>
-  </div>
+  <div class="scanlines" id="scanlines"></div>
 
   <main class="hero-locked">
     <div class="orbital-stage">
@@ -98,16 +58,16 @@
       <nav class="orbit-wing arc-left" aria-label="Writing and Hobbies">
         <span class="wing-label">// LOGS &amp; HOBBIES</span>
         <div class="orbit-node">
-          <a href="posts.html" class="mosh-btn" data-label="All Posts">All Posts</a>
+          <a href="#wip" class="mosh-btn" data-label="?" data-wip="1">?</a>
         </div>
         <div class="orbit-node">
-          <a href="drums.html" class="mosh-btn" data-label="Drums">Drums</a>
+          <a href="#wip" class="mosh-btn" data-label="?" data-wip="1">?</a>
         </div>
         <div class="orbit-node">
-          <a href="guns.html" class="mosh-btn" data-label="Guns">Guns</a>
+          <a href="#wip" class="mosh-btn" data-label="?" data-wip="1">?</a>
         </div>
         <div class="orbit-node">
-          <a href="thoughts.html" class="mosh-btn" data-label="Thoughts">Thoughts</a>
+          <a href="#wip" class="mosh-btn" data-label="?" data-wip="1">?</a>
         </div>
       </nav>
 
@@ -119,7 +79,7 @@
           <img class="logo-layer-cyan" src="logo.png" alt="" aria-hidden="true" />
         </a>
 
-        <div class="type-hud" aria-live="polite">
+        <div class="type-hud" id="type-hud" aria-live="polite">
           <span class="prompt">&gt;_</span>
           <span id="typed-buffer"></span>
           <span id="type-placeholder">type a page or click</span>
@@ -140,7 +100,7 @@
           <a href="idm11.html" class="mosh-btn gizmo-btn" data-label="IDM11 Processer">IDM11 Processer</a>
         </div>
         <div class="orbit-node">
-          <a href="synth.html" class="mosh-btn gizmo-btn" data-label="Cyber Synth">Cyber Synth</a>
+          <a href="#wip" class="mosh-btn gizmo-btn" data-label="?" data-wip="1">?</a>
         </div>
       </nav>
 
@@ -180,9 +140,9 @@
       })();
     }
 
-    // 2. Bloopy Glitch Menu SFX + Auto-Checking "UNDER CONSTRUCTION" Alert
+    // 2. Loud Bleepy Glitch SFX + Inline Terminal Under-Construction Glitch
     let uiAudioCtx = null;
-    function playGlitchBloop() {
+    function playGlitchBleep() {
       try {
         if (!uiAudioCtx) {
           const AC = window.AudioContext || window.webkitAudioContext;
@@ -190,60 +150,66 @@
         }
         if (uiAudioCtx.state === 'suspended') uiAudioCtx.resume();
         const now = uiAudioCtx.currentTime;
-        const notes = new Array(540, 270, 810, 190);
-        notes.forEach((freq, idx) => {
-          const t = now + idx * 0.038;
+        const freqs = new Array(1320, 1760, 980, 2240, 660);
+        freqs.forEach((f, idx) => {
+          const t = now + idx * 0.032;
           const osc = uiAudioCtx.createOscillator();
           const gain = uiAudioCtx.createGain();
-          osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
-          osc.frequency.setValueAtTime(freq, t);
-          osc.frequency.exponentialRampToValueAtTime(freq * (idx === 3 ? 0.45 : 1.35), t + 0.034);
-          gain.gain.setValueAtTime(0.16, t);
-          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.036);
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(f, t);
+          osc.frequency.setValueAtTime(f * 1.25, t + 0.015);
+          gain.gain.setValueAtTime(0.36, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.03);
           osc.connect(gain);
           gain.connect(uiAudioCtx.destination);
           osc.start(t);
-          osc.stop(t + 0.04);
+          osc.stop(t + 0.032);
         });
       } catch (e) {}
     }
 
-    const wipToast = document.getElementById('wip-toast');
-    const wipNode = document.getElementById('wip-node');
-    let wipTimer = null;
+    const typeHud = document.getElementById('type-hud');
+    const typedBuffer = document.getElementById('typed-buffer');
+    const typePlaceholder = document.getElementById('type-placeholder');
+    const scanlines = document.getElementById('scanlines');
+    let wipResetTimer = null;
 
-    function showUnderConstruction(label) {
-      clearTimeout(wipTimer);
-      playGlitchBloop();
-      wipNode.textContent = '// ' + (label || 'NODE').toUpperCase() + ' :: OFFLINE';
-      wipToast.classList.remove('is-visible');
-      void wipToast.offsetWidth;
-      wipToast.classList.add('is-visible');
-      wipTimer = setTimeout(() => {
-        wipToast.classList.remove('is-visible');
-      }, 1750);
+    function triggerInlineWip(btnEl) {
+      clearTimeout(wipResetTimer);
+      playGlitchBleep();
+
+      typeHud.classList.add('is-wip');
+      typePlaceholder.style.display = 'none';
+      typedBuffer.textContent = 'UNDER CONSTRUCTION';
+
+      scanlines.classList.add('is-flash');
+      setTimeout(() => scanlines.classList.remove('is-flash'), 220);
+
+      if (btnEl) {
+        btnEl.classList.remove('is-bleeping');
+        void btnEl.offsetWidth;
+        btnEl.classList.add('is-bleeping');
+      }
+
+      wipResetTimer = setTimeout(() => {
+        typeHud.classList.remove('is-wip');
+        typedBuffer.textContent = '';
+        typePlaceholder.style.display = '';
+        if (btnEl) btnEl.classList.remove('is-bleeping');
+      }, 1650);
     }
 
-    wipToast.addEventListener('click', () => {
-      clearTimeout(wipTimer);
-      wipToast.classList.remove('is-visible');
-    });
-
-    document.querySelectorAll('a.mosh-btn').forEach((link) => {
-      link.addEventListener('click', (e) => {
-        const href = link.getAttribute('href');
-        if (!href || href.startsWith('http')) return;
+    document.querySelectorAll('a.mosh-btn[data-wip="1"]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
         e.preventDefault();
-        fetch(href, { method: 'HEAD' })
-          .then((res) => {
-            if (res.ok) window.location.href = href;
-            else showUnderConstruction(link.dataset.label || link.textContent);
-          })
-          .catch(() => {
-            showUnderConstruction(link.dataset.label || link.textContent);
-          });
+        triggerInlineWip(btn);
       });
     });
+
+    if (window.location.search.indexOf('wip=1') !== -1) {
+      history.replaceState(null, '', window.location.pathname);
+      setTimeout(() => triggerInlineWip(null), 120);
+    }
   </script>
   <script src="script.js?v=5"></script>
 </body>
