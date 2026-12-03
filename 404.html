@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UNDER CONSTRUCTION — Weind Up</title>
+  <link href="https://googleapis.com" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 100vw;
+      height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #07080f;
+      color: #eef1ff;
+      font-family: 'Space Mono', monospace;
+      overflow: hidden;
+    }
+    .wip-box {
+      border: 1px solid #6b84ff;
+      background: #07080f;
+      padding: 1.4rem 1.9rem;
+      text-align: center;
+      box-shadow: -3px 0 0 rgba(255, 42, 133, 0.75), 3px 0 0 rgba(0, 240, 255, 0.75), 0 0 28px rgba(107, 132, 255, 0.35);
+    }
+    .wip-sub { font-size: 0.72rem; letter-spacing: 0.18em; color: #7f8ab8; margin-bottom: 0.45rem; }
+    .wip-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-shadow: -2px 0 0 #ff2a85, 2px 0 0 #00f0ff;
+      margin-bottom: 0.85rem;
+    }
+    .bar { width: 100%; height: 2px; background: #00f0ff; transform-origin: left; animation: shrink 1.6s linear forwards; }
+    @keyframes shrink { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+  </style>
+</head>
+<body>
+  <div class="wip-box">
+    <div class="wip-sub">// NODE_UNBUILT :: REROUTING</div>
+    <div class="wip-title">UNDER CONSTRUCTION</div>
+    <div class="bar"></div>
+  </div>
+  <script>
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AC();
+      const now = ctx.currentTime;
+      new Array(540, 270, 810, 190).forEach((freq, idx) => {
+        const t = now + idx * 0.038;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+        osc.frequency.setValueAtTime(freq, t);
+        osc.frequency.exponentialRampToValueAtTime(freq * (idx === 3 ? 0.45 : 1.35), t + 0.034);
+        gain.gain.setValueAtTime(0.16, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.036);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.04);
+      });
+    } catch (e) {}
+    setTimeout(() => { window.location.replace('index.html'); }, 1600);
+  </script>
+</body>
+</html>
