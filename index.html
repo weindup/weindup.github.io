@@ -58,16 +58,16 @@
       <nav class="orbit-wing arc-left" aria-label="Writing and Hobbies">
         <span class="wing-label">// LOGS &amp; HOBBIES</span>
         <div class="orbit-node">
-          <a href="#wip" class="mosh-btn" data-label="?" data-wip="1">?</a>
+          <a href="#slot1" class="mosh-btn" data-label="slot1" data-wip="1">?</a>
         </div>
         <div class="orbit-node">
-          <a href="#wip" class="mosh-btn" data-label="?" data-wip="1">?</a>
+          <a href="#slot2" class="mosh-btn" data-label="slot2" data-wip="1">?</a>
         </div>
         <div class="orbit-node">
-          <a href="#wip" class="mosh-btn" data-label="?" data-wip="1">?</a>
+          <a href="#slot3" class="mosh-btn" data-label="slot3" data-wip="1">?</a>
         </div>
         <div class="orbit-node">
-          <a href="#wip" class="mosh-btn" data-label="?" data-wip="1">?</a>
+          <a href="#slot4" class="mosh-btn" data-label="slot4" data-wip="1">?</a>
         </div>
       </nav>
 
@@ -100,7 +100,7 @@
           <a href="idm11.html" class="mosh-btn gizmo-btn" data-label="IDM11 Processer">IDM11 Processer</a>
         </div>
         <div class="orbit-node">
-          <a href="#wip" class="mosh-btn gizmo-btn" data-label="?" data-wip="1">?</a>
+          <a href="#slot5" class="mosh-btn gizmo-btn" data-label="slot5" data-wip="1">?</a>
         </div>
       </nav>
 
@@ -204,13 +204,6 @@
         e.preventDefault();
         triggerInlineWip(btn);
       });
-    });
-
-    window.addEventListener('hashchange', () => {
-      if (window.location.hash === '#wip') {
-        history.replaceState(null, '', window.location.pathname);
-        triggerInlineWip(null);
-      }
     });
 
     if (window.location.search.indexOf('wip=1') !== -1) {
