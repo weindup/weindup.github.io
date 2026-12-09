@@ -192,3 +192,21 @@ html, body {
   .arc-left .wing-label, .arc-right .wing-label, .orbit-node { transform: none !important; }
   .mosh-btn { font-size: 0.78rem; padding: 0.55rem 0.9rem; }
 }
+
+/* Boxless Glowing Datamosh Visit Readout */
+.bottom-left-hud {
+  position: fixed;
+  bottom: clamp(1.2rem, 3.2vh, 2.2rem);
+  left: clamp(1.4rem, 3.2vw, 2.5rem);
+  z-index: 3;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.85rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  pointer-events: none;
+  user-select: none;
+}
+/* ...plus the rest of the .hud-prefix, .mosh-counter, and @keyframes counterGlitch rules */
