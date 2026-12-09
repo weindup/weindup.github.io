@@ -198,4 +198,50 @@ html, body {
   pointer-events: none;
   user-select: none;
 }
-/* ...plus the rest of the .hud-prefix, .mosh-counter, and @keyframes counterGlitch rules */
+
+.hud-prefix {
+  color: var(--periwinkle);
+  text-shadow: 0 0 10px var(--periwinkle-glow), 0 0 20px var(--periwinkle);
+  opacity: 0.95;
+}
+
+.mosh-counter {
+  position: relative;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--cyan);
+  text-shadow:
+    0 0 10px var(--cyan),
+    0 0 22px var(--periwinkle-glow),
+    -1.5px 0 0 var(--magenta),
+    1.5px 0 0 var(--cyan);
+  animation: counterGlitch 5s infinite steps(1);
+}
+
+.mosh-counter.glitch-spike {
+  color: #ffffff;
+  text-shadow:
+    0 0 18px var(--cyan),
+    0 0 32px var(--magenta),
+    -3px 0 0 var(--magenta),
+    3px 0 0 var(--cyan);
+  transform: skewX(-8deg);
+}
+
+@keyframes counterGlitch {
+  0%, 91%, 100% {
+    transform: translate(0, 0) skewX(0deg);
+    text-shadow: 0 0 10px var(--cyan), 0 0 22px var(--periwinkle-glow), -1.5px 0 0 var(--magenta), 1.5px 0 0 var(--cyan);
+  }
+  92% {
+    transform: translate(-2px, 1px) skewX(-6deg);
+    text-shadow: -3px 0 0 var(--cyan), 3px 0 0 var(--magenta);
+  }
+  94% {
+    transform: translate(2px, -1px) skewX(5deg);
+    text-shadow: 3px 0 0 var(--cyan), -3px 0 0 var(--magenta);
+  }
+  96% {
+    transform: translate(0, 0) skewX(0deg);
+  }
+}
