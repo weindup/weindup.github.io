@@ -153,6 +153,15 @@ buttons.forEach((btn) => {
   });
 });
 
+/* Interactive Centerpiece: Clicking WEINDUP triggers a mosh surge & node re-scramble */
+if (logoStage) {
+  logoStage.style.cursor = 'pointer';
+  logoStage.addEventListener('click', () => {
+    triggerMoshBurst(48, 650);
+    decodeButtonsSequence(80, 90, 12);
+  });
+}
+
 /* Global Cloudflare Visit Counter with Datamosh Decode Effect */
 function scrambleRevealCounter(el, finalText) {
   const glyphs = '█▓▒░#@$%&*01/\\<>';
