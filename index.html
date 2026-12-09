@@ -44,10 +44,10 @@
     </div>
   </main>
 
-  <!-- Bottom-Left Visit Counter -->
-  <div class="bottom-left-hud">
-    <span class="status-dot"></span>
-    <span>VISITS // <strong id="visit-count">00001</strong></span>
+  <!-- Bottom-Left Boxless Glowing Visit Readout -->
+  <div class="bottom-left-hud" aria-live="polite">
+    <span class="hud-prefix">VISITS //</span>
+    <span id="visit-count" class="mosh-counter">-----</span>
   </div>
 
   <script src="script.js"></script>
