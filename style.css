@@ -245,3 +245,39 @@ html, body {
     transform: translate(0, 0) skewX(0deg);
   }
 }
+
+/* the locked module glitch alert thing */
+.glitch-toast {
+  position: fixed;
+  bottom: clamp(4.2rem, 9vh, 6rem);
+  left: 50%;
+  transform: translateX(-50%) translateY(10px);
+  z-index: 10;
+  padding: 0.7rem 1.4rem;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--cyan);
+  background: rgba(7, 8, 15, 0.92);
+  border: 1.5px solid var(--magenta);
+  box-shadow: -3px 0 0 var(--magenta), 3px 0 0 var(--cyan), 0 0 24px rgba(255, 42, 133, 0.45);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  white-space: nowrap;
+}
+
+.glitch-toast.active {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+  animation: toastJitter 0.25s steps(2) infinite;
+}
+
+@keyframes toastJitter {
+  0% { transform: translateX(-50%) translate(0, 0); }
+  33% { transform: translateX(-50%) translate(-2px, 1px); }
+  66% { transform: translateX(-50%) translate(2px, -1px); }
+  100% { transform: translateX(-50%) translate(0, 0); }
+}
