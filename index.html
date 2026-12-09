@@ -3,238 +3,53 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <meta http-equiv="Pragma" content="no-cache" />
-  <meta http-equiv="Expires" content="0" />
   <title>Weind Up</title>
-  <link rel="preconnect" href="https://googleapis.com" />
-  <link rel="preconnect" href="https://gstatic.com" crossorigin />
-  <link href="https://googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=9" />
-  <style>
-    .orbital-stage {
-      max-width: 100vw;
-      padding-inline: clamp(0.75rem, 2.5vw, 2.25rem);
-    }
-
-    .arc-left .orbit-node:nth-child(3),
-    .arc-left .orbit-node:nth-child(4) {
-      transform: translateX(16px) !important;
-    }
-
-    .arc-right .orbit-node:nth-child(3),
-    .arc-right .orbit-node:nth-child(4) {
-      transform: translateX(-16px) !important;
-    }
-
-    a.mosh-btn[href="oryctolagus-cuniculus.html"] {
-      font-size: clamp(0.66rem, 0.88vw, 0.8rem);
-      padding-inline: 0.72rem;
-      letter-spacing: 0.06em;
-    }
-
-    a.mosh-btn[data-wip="1"]::before,
-    a.mosh-btn[data-wip="1"]::after {
-      content: "?" !important;
-    }
-
-    .type-hud.is-wip {
-      border-color: #ff2a85 !important;
-      box-shadow: -3px 0 0 rgba(255, 42, 133, 0.8), 3px 0 0 rgba(0, 240, 255, 0.8), 0 0 22px rgba(255, 42, 133, 0.35) !important;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .type-hud.is-wip #typed-buffer {
-      color: #00f0ff;
-      font-weight: 700;
-      letter-spacing: 0.14em;
-      text-shadow: -2px 0 0 #ff2a85, 2px 0 0 #00f0ff;
-    }
-
-    .mosh-btn.is-bleeping {
-      border-color: #ff2a85 !important;
-      color: #00f0ff !important;
-      text-shadow: -2px 0 0 #ff2a85, 2px 0 0 #00f0ff;
-      animation: btnBleepJitter 0.28s steps(2) 2;
-    }
-
-    @keyframes btnBleepJitter {
-      0% { transform: translate(-3px, 1px); }
-      33% { transform: translate(3px, -1px); }
-      66% { transform: translate(-2px, -1px); }
-      100% { transform: translate(0, 0); }
-    }
-  </style>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-
   <canvas id="mosh-canvas"></canvas>
   <div class="scanlines"></div>
 
   <main class="hero-locked">
     <div class="orbital-stage">
-
-      <!-- LEFT ARC: WRITING & HOBBIES -->
-      <nav class="orbit-wing arc-left" aria-label="Writing and Hobbies">
+      <!-- Left Orbital Wing -->
+      <div class="orbit-wing arc-left">
         <span class="wing-label">// LOGS &amp; HOBBIES</span>
-        <div class="orbit-node">
-          <a href="javascript:void(0)" class="mosh-btn" data-label="wip1" data-wip="1">?</a>
-        </div>
-        <div class="orbit-node">
-          <a href="javascript:void(0)" class="mosh-btn" data-label="wip2" data-wip="1">?</a>
-        </div>
-        <div class="orbit-node">
-          <a href="javascript:void(0)" class="mosh-btn" data-label="wip3" data-wip="1">?</a>
-        </div>
-        <div class="orbit-node">
-          <a href="javascript:void(0)" class="mosh-btn" data-label="wip4" data-wip="1">?</a>
-        </div>
-      </nav>
+        <a href="#construction" class="mosh-btn orbit-node">? ? ?</a>
+        <a href="#construction" class="mosh-btn orbit-node">? ? ?</a>
+        <a href="#construction" class="mosh-btn orbit-node">? ? ?</a>
+        <a href="#construction" class="mosh-btn orbit-node">? ? ?</a>
+      </div>
 
-      <!-- CENTER CORE: GLITCH LOGO + TYPABLE TERMINAL -->
+      <!-- Center Logo -->
       <div class="center-core">
-        <a href="./" class="logo-glitch-stage" id="logo-stage" aria-label="Weind Up Home">
-          <img class="logo-layer-magenta" src="logo.png" alt="" aria-hidden="true" />
-          <img class="logo-base" src="logo.png" alt="Weind Up" />
-          <img class="logo-layer-cyan" src="logo.png" alt="" aria-hidden="true" />
-        </a>
-
-        <div class="type-hud" aria-live="polite">
-          <span class="prompt">&gt;_</span>
-          <span id="typed-buffer"></span>
-          <span id="type-placeholder">type a page or click</span>
-          <span class="cursor"></span>
+        <div id="logo-stage" class="logo-glitch-stage">
+          <img src="logo.png" alt="" class="logo-layer-magenta" />
+          <img src="logo.png" alt="Weind Up" class="logo-base" />
+          <img src="logo.png" alt="" class="logo-layer-cyan" />
         </div>
       </div>
 
-      <!-- RIGHT ARC: GIZMOS & AUDIO TOYS -->
-      <nav class="orbit-wing arc-right" aria-label="Audio Gizmos and Toys">
+      <!-- Right Orbital Wing -->
+      <div class="orbit-wing arc-right">
         <span class="wing-label">// GIZMOS &amp; SOUND</span>
-        <div class="orbit-node">
-          <a href="neurocol.html" class="mosh-btn gizmo-btn" data-label="NEUROCOL">NEUROCOL</a>
-        </div>
-        <div class="orbit-node">
-          <a href="oryctolagus-cuniculus.html" class="mosh-btn gizmo-btn" data-label="Oryctolagus cuniculus">Oryctolagus cuniculus</a>
-        </div>
-        <div class="orbit-node">
-          <a href="idm11.html" class="mosh-btn gizmo-btn" data-label="IDM11 Processer">IDM11 Processer</a>
-        </div>
-        <div class="orbit-node">
-          <a href="javascript:void(0)" class="mosh-btn gizmo-btn" data-label="wip5" data-wip="1">?</a>
-        </div>
-      </nav>
-
+        <a href="neurocol.html" class="mosh-btn gizmo-btn orbit-node">NEUROCOL</a>
+        <a href="oryctolagus.html" class="mosh-btn gizmo-btn orbit-node">Oryctolagus cuniculus</a>
+        <a href="idm11.html" class="mosh-btn gizmo-btn orbit-node">IDM11 Processer</a>
+        <a href="#construction" class="mosh-btn gizmo-btn orbit-node">? ? ?</a>
+      </div>
     </div>
   </main>
 
-  <script>
-    if (window.location.search.indexOf('matrix=1') !== -1) {
-      history.replaceState(null, '', './');
-      const c = document.createElement('canvas');
-      c.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;z-index:9999;pointer-events:none;';
-      document.body.appendChild(c);
-      const x = c.getContext('2d');
-      const w = c.width = window.innerWidth;
-      const h = c.height = window.innerHeight;
-      const cols = Math.floor(w / 18);
-      const g = '01φπΔΩΣ⬡◈✦✧⊕⊗†‡';
-      const head = new Array(cols).fill(0).map(() => -Math.floor(Math.random() * 14));
-      let frame = 0;
-      (function drain() {
-        x.clearRect(0, 0, w, h);
-        x.font = '15px monospace';
-        let active = false;
-        for (let i = 0; i < cols; i++) {
-          const yTop = head[i] * 18;
-          if (yTop < h) active = true;
-          for (let r = Math.max(0, head[i]); r * 18 < h + 18; r++) {
-            x.fillStyle = r === head[i] ? '#e8f5ee' : (Math.random() < 0.12 ? '#d4621c' : '#00ff66');
-            x.fillText(g[(i + r + frame) % g.length], i * 18, r * 18);
-          }
-          head[i] += 2;
-        }
-        frame++;
-        if (active) requestAnimationFrame(drain);
-        else c.remove();
-      })();
-    }
+  <!-- Bottom-Left Visit Counter -->
+  <div class="bottom-left-hud">
+    <span class="status-dot"></span>
+    <span>VISITS // <strong id="visit-count">00001</strong></span>
+  </div>
 
-    let uiAudioCtx = null;
-    function playGlitchBleep() {
-      try {
-        if (!uiAudioCtx) {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          uiAudioCtx = new AC();
-        }
-        if (uiAudioCtx.state === 'suspended') uiAudioCtx.resume();
-        const now = uiAudioCtx.currentTime;
-        const freqs = new Array(1320, 1760, 980, 2240, 660);
-        freqs.forEach((f, idx) => {
-          const t = now + idx * 0.032;
-          const osc = uiAudioCtx.createOscillator();
-          const gain = uiAudioCtx.createGain();
-          osc.type = 'square';
-          osc.frequency.setValueAtTime(f, t);
-          osc.frequency.setValueAtTime(f * 1.25, t + 0.015);
-          gain.gain.setValueAtTime(0.36, t);
-          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.03);
-          osc.connect(gain);
-          gain.connect(uiAudioCtx.destination);
-          osc.start(t);
-          osc.stop(t + 0.032);
-        });
-      } catch (e) {}
-    }
-
-    let wipResetTimer = null;
-
-    function triggerInlineWip(btnEl) {
-      clearTimeout(wipResetTimer);
-      playGlitchBleep();
-
-      const hud = document.querySelector('.type-hud');
-      const buf = document.getElementById('typed-buffer');
-      const ph = document.getElementById('type-placeholder');
-      if (hud && buf && ph) {
-        hud.classList.add('is-wip');
-        ph.style.display = 'none';
-        buf.textContent = 'UNDER CONSTRUCTION';
-      }
-      if (btnEl) {
-        btnEl.classList.remove('is-bleeping');
-        void btnEl.offsetWidth;
-        btnEl.classList.add('is-bleeping');
-      }
-      wipResetTimer = setTimeout(() => {
-        if (hud && buf && ph) {
-          hud.classList.remove('is-wip');
-          buf.textContent = '';
-          ph.style.display = '';
-        }
-        if (btnEl) btnEl.classList.remove('is-bleeping');
-      }, 1500);
-    }
-
-    window.addEventListener('click', (e) => {
-      const btn = e.target.closest('a.mosh-btn[data-wip="1"]');
-      if (!btn) return;
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      triggerInlineWip(btn);
-    }, true);
-
-    document.querySelectorAll('a.mosh-btn[data-wip="1"]').forEach((btn) => {
-      btn.textContent = '?';
-      new MutationObserver(() => {
-        if (btn.textContent !== '?') btn.textContent = '?';
-      }).observe(btn, { childList: true, characterData: true, subtree: true });
-    });
-
-    if (window.location.search.indexOf('wip=1') !== -1) {
-      history.replaceState(null, '', './');
-      setTimeout(() => triggerInlineWip(null), 120);
-    }
-  </script>
-  <script src="script.js?v=5"></script>
+  <script src="script.js"></script>
 </body>
 </html>
