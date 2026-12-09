@@ -68,7 +68,6 @@ window.addEventListener('mousemove', () => {
   if (Math.random() < 0.18) moshEnergy = Math.min(24, moshEnergy + 2);
 });
 
-/* Glitch Scramble Reveal for Top Links + Mystery Oval */
 const glitchGlyphs = '█▓▒░#@$%&*01/\\<>';
 const buttons = Array.from(document.querySelectorAll('.mosh-btn'));
 
@@ -105,23 +104,6 @@ function decodeButtonsSequence(baseDelay = 220, stagger = 140, totalFrames = 14)
 
 decodeButtonsSequence(220, 140, 14);
 
-/* Mystery Oval Click -> Under Construction Glitch Readout */
-const mysteryOval = document.getElementById('mystery-oval');
-const constructionBanner = document.getElementById('construction-banner');
-let bannerTimer;
-
-if (mysteryOval && constructionBanner) {
-  mysteryOval.addEventListener('click', () => {
-    triggerMoshBurst(34, 420);
-    constructionBanner.classList.add('visible');
-    clearTimeout(bannerTimer);
-    bannerTimer = setTimeout(() => {
-      constructionBanner.classList.remove('visible');
-    }, 2800);
-  });
-}
-
-/* Seamless Chamber Loader & Navigation */
 function launchSeamlessChamber(url) {
   if (activeChamberFrame) return;
   const iframe = document.createElement('iframe');
@@ -151,7 +133,15 @@ window.addEventListener('message', (e) => {
 buttons.forEach((btn) => {
   btn.addEventListener('click', (e) => {
     const href = btn.getAttribute('href');
-    if (!href || href.startsWith('#')) return;
+    if (!href) return;
+    if (href === '#construction') {
+      e.preventDefault();
+      triggerMoshBurst(34, 420);
+      const orig = btn.dataset.label;
+      btn.textContent = 'UNDER CONSTRUCTION';
+      setTimeout(() => { btn.textContent = orig; }, 1600);
+      return;
+    }
     e.preventDefault();
     triggerMoshBurst(38);
 
@@ -163,7 +153,6 @@ buttons.forEach((btn) => {
   });
 });
 
-/* Bottom-Left Visit Counter */
 const visitCountEl = document.getElementById('visit-count');
 if (visitCountEl) {
   let count = parseInt(localStorage.getItem('weindup_visits') || '0', 10) + 1;
