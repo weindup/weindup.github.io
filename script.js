@@ -153,9 +153,56 @@ buttons.forEach((btn) => {
   });
 });
 
-const visitCountEl = document.getElementById('visit-count');
-if (visitCountEl) {
-  let count = parseInt(localStorage.getItem('weindup_visits') || '0', 10) + 1;
-  localStorage.setItem('weindup_visits', count);
-  visitCountEl.textContent = String(count).padStart(5, '0');
+/* Global Cloudflare Visit Counter with Datamosh Decode Effect */
+function scrambleRevealCounter(el, finalText) {
+  const glyphs = '█▓▒░#@$%&*01/\\<>';
+  const totalFrames = 18;
+  let frame = 0;
+
+  el.classList.add('glitch-spike');
+  triggerMoshBurst(16, 300);
+
+  const interval = setInterval(() => {
+    frame++;
+    const revealCount = Math.floor((frame / totalFrames) * finalText.length);
+    let out = '';
+    for (let i = 0; i < finalText.length; i++) {
+      if (i < revealCount) out += finalText[i];
+      else out += glyphs[Math.floor(Math.random() * glyphs.length)];
+    }
+    el.textContent = out;
+
+    if (frame >= totalFrames) {
+      clearInterval(interval);
+      el.textContent = finalText;
+      el.classList.remove('glitch-spike');
+    }
+  }, 38);
 }
+
+async function initGlobalVisitCounter() {
+  const visitCountEl = document.getElementById('visit-count');
+  if (!visitCountEl) return;
+
+  const WORKER_URL = 'https://weindup-counter.deanweindling.workers.dev';
+  const alreadyCounted = sessionStorage.getItem('weindup_session_counted');
+
+  try {
+    const response = await fetch(WORKER_URL, {
+      method: alreadyCounted ? 'GET' : 'POST',
+      mode: 'cors',
+    });
+
+    if (!response.ok) throw new Error('Worker response not OK');
+
+    const data = await response.json();
+    sessionStorage.setItem('weindup_session_counted', '1');
+
+    const formatted = String(data.visits).padStart(5, '0');
+    scrambleRevealCounter(visitCountEl, formatted);
+  } catch (err) {
+    visitCountEl.textContent = 'ERR//00';
+  }
+}
+
+initGlobalVisitCounter();
