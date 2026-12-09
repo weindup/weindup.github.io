@@ -1,240 +1,194 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <meta http-equiv="Pragma" content="no-cache" />
-  <meta http-equiv="Expires" content="0" />
-  <title>Weind Up</title>
-  <link rel="preconnect" href="https://googleapis.com" />
-  <link rel="preconnect" href="https://gstatic.com" crossorigin />
-  <link href="https://googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=9" />
-  <style>
-    .orbital-stage {
-      max-width: 100vw;
-      padding-inline: clamp(0.75rem, 2.5vw, 2.25rem);
-    }
+:root {
+  --bg: #07080f;
+  --periwinkle: #6b84ff;
+  --periwinkle-glow: rgba(107, 132, 255, 0.55);
+  --cyan: #00f0ff;
+  --magenta: #ff2a85;
+  --text: #eef1ff;
+  --muted: #7f8ab8;
+  --panel: rgba(12, 15, 28, 0.82);
+}
 
-    .arc-left .orbit-node:nth-child(3),
-    .arc-left .orbit-node:nth-child(4) {
-      transform: translateX(16px) !important;
-    }
+* { box-sizing: border-box; margin: 0; padding: 0; }
 
-    .arc-right .orbit-node:nth-child(3),
-    .arc-right .orbit-node:nth-child(4) {
-      transform: translateX(-16px) !important;
-    }
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Space Mono', monospace;
+}
 
-    a.mosh-btn[href="oryctolagus-cuniculus.html"] {
-      font-size: clamp(0.66rem, 0.88vw, 0.8rem);
-      padding-inline: 0.72rem;
-      letter-spacing: 0.06em;
-    }
+#mosh-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; opacity: 0.92; }
 
-    a.mosh-btn[data-wip="1"]::before,
-    a.mosh-btn[data-wip="1"]::after {
-      content: "?" !important;
-    }
+.scanlines {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, transparent 0px, transparent 2px, rgba(0,0,0,0.22) 3px, rgba(0,0,0,0.22) 4px);
+}
 
-    .type-hud.is-wip {
-      border-color: #ff2a85 !important;
-      box-shadow: -3px 0 0 rgba(255, 42, 133, 0.8), 3px 0 0 rgba(0, 240, 255, 0.8), 0 0 22px rgba(255, 42, 133, 0.35) !important;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    }
+.hero-locked {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(1.5rem, 3vw, 3.5rem);
+}
 
-    .type-hud.is-wip #typed-buffer {
-      color: #00f0ff;
-      font-weight: 700;
-      letter-spacing: 0.14em;
-      text-shadow: -2px 0 0 #ff2a85, 2px 0 0 #00f0ff;
-    }
+.orbital-stage {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: clamp(4rem, 11vw, 13rem);
+  width: 94vw;
+  max-width: 1840px;
+  margin: 0 auto;
+}
 
-    .mosh-btn.is-bleeping {
-      border-color: #ff2a85 !important;
-      color: #00f0ff !important;
-      text-shadow: -2px 0 0 #ff2a85, 2px 0 0 #00f0ff;
-      animation: btnBleepJitter 0.28s steps(2) 2;
-    }
+.center-core {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
 
-    @keyframes btnBleepJitter {
-      0% { transform: translate(-3px, 1px); }
-      33% { transform: translate(3px, -1px); }
-      66% { transform: translate(-2px, -1px); }
-      100% { transform: translate(0, 0); }
-    }
-  </style>
-</head>
-<body>
+.logo-glitch-stage {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  text-decoration: none;
+  animation: floatLogo 5.5s ease-in-out infinite;
+}
 
-  <canvas id="mosh-canvas"></canvas>
-  <div class="scanlines"></div>
+.logo-glitch-stage img {
+  grid-area: 1 / 1;
+  width: min(430px, 34vw);
+  height: auto;
+  display: block;
+  user-select: none;
+  -webkit-user-drag: none;
+}
 
-  <main class="hero-locked">
-    <div class="orbital-stage">
+.logo-base { position: relative; z-index: 2; filter: drop-shadow(0 0 26px var(--periwinkle-glow)); transition: transform 0.15s ease; }
+.logo-layer-cyan, .logo-layer-magenta { position: relative; pointer-events: none; opacity: 0.78; mix-blend-mode: screen; }
+.logo-layer-cyan { z-index: 3; filter: drop-shadow(-3px 0 0 var(--cyan)) hue-rotate(45deg) saturate(2); animation: glitchSliceA 4.2s infinite steps(1); }
+.logo-layer-magenta { z-index: 1; filter: drop-shadow(3px 0 0 var(--magenta)) hue-rotate(-55deg) saturate(2.2); animation: glitchSliceB 3.7s infinite steps(1); }
 
-      <!-- LEFT ARC: WRITING & HOBBIES -->
-      <nav class="orbit-wing arc-left" aria-label="Writing and Hobbies">
-        <span class="wing-label">// LOGS &amp; HOBBIES</span>
-        <div class="orbit-node">
-          <a href="javascript:void(0)" class="mosh-btn" data-label="wip1" data-wip="1">?</a>
-        </div>
-        <div class="orbit-node">
-          <a href="javascript:void(0)" class="mosh-btn" data-label="wip2" data-wip="1">?</a>
-        </div>
-        <div class="orbit-node">
-          <a href="javascript:void(0)" class="mosh-btn" data-label="wip3" data-wip="1">?</a>
-        </div>
-        <div class="orbit-node">
-          <a href="javascript:void(0)" class="mosh-btn" data-label="wip4" data-wip="1">?</a>
-        </div>
-      </nav>
+.logo-glitch-stage:hover .logo-layer-cyan, .logo-glitch-stage.glitch-spike .logo-layer-cyan { animation: glitchSliceHyperA 0.35s infinite steps(2); opacity: 0.95; }
+.logo-glitch-stage:hover .logo-layer-magenta, .logo-glitch-stage.glitch-spike .logo-layer-magenta { animation: glitchSliceHyperB 0.3s infinite steps(2); opacity: 0.95; }
+.logo-glitch-stage.glitch-spike .logo-base { transform: skewX(-4deg) scale(1.02); }
 
-      <!-- CENTER CORE: GLITCH LOGO + TYPABLE TERMINAL -->
-      <div class="center-core">
-        <a href="./" class="logo-glitch-stage" id="logo-stage" aria-label="Weind Up Home">
-          <img class="logo-layer-magenta" src="logo.png" alt="" aria-hidden="true" />
-          <img class="logo-base" src="logo.png" alt="Weind Up" />
-          <img class="logo-layer-cyan" src="logo.png" alt="" aria-hidden="true" />
-        </a>
+@keyframes floatLogo { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-7px); } }
+@keyframes glitchSliceA {
+  0%, 86%, 100% { clip-path: inset(50% 0 50% 0); transform: translate(0, 0); }
+  88% { clip-path: inset(12% 0 68% 0); transform: translate(-8px, -2px); }
+  90% { clip-path: inset(58% 0 18% 0); transform: translate(7px, 1px); }
+  92% { clip-path: inset(32% 0 48% 0); transform: translate(-5px, 0); }
+  94% { clip-path: inset(75% 0 8% 0); transform: translate(9px, -1px); }
+}
+@keyframes glitchSliceB {
+  0%, 82%, 100% { clip-path: inset(50% 0 50% 0); transform: translate(0, 0); }
+  84% { clip-path: inset(64% 0 14% 0); transform: translate(8px, 2px); }
+  87% { clip-path: inset(18% 0 62% 0); transform: translate(-9px, -1px); }
+  91% { clip-path: inset(44% 0 36% 0); transform: translate(6px, 0); }
+  95% { clip-path: inset(8% 0 78% 0); transform: translate(-6px, 2px); }
+}
+@keyframes glitchSliceHyperA {
+  0% { clip-path: inset(10% 0 70% 0); transform: translate(-10px, -2px); }
+  50% { clip-path: inset(45% 0 30% 0); transform: translate(9px, 1px); }
+  100% { clip-path: inset(72% 0 10% 0); transform: translate(-7px, 2px); }
+}
+@keyframes glitchSliceHyperB {
+  0% { clip-path: inset(65% 0 12% 0); transform: translate(10px, 2px); }
+  50% { clip-path: inset(15% 0 60% 0); transform: translate(-9px, -2px); }
+  100% { clip-path: inset(80% 0 5% 0); transform: translate(-11px, 1px); }
+}
 
-        <div class="type-hud" aria-live="polite">
-          <span class="prompt">&gt;_</span>
-          <span id="typed-buffer"></span>
-          <span id="type-placeholder">type a page or click</span>
-          <span class="cursor"></span>
-        </div>
-      </div>
+.orbit-wing { display: flex; flex-direction: column; gap: clamp(2.4rem, 6.2vh, 4.5rem); }
+.arc-left { justify-self: end; align-items: flex-end; }
+.arc-right { justify-self: start; align-items: flex-start; }
 
-      <!-- RIGHT ARC: GIZMOS & AUDIO TOYS -->
-      <nav class="orbit-wing arc-right" aria-label="Audio Gizmos and Toys">
-        <span class="wing-label">// GIZMOS &amp; SOUND</span>
-        <div class="orbit-node">
-          <a href="neurocol.html" class="mosh-btn gizmo-btn" data-label="NEUROCOL">NEUROCOL</a>
-        </div>
-        <div class="orbit-node">
-          <a href="oryctolagus-cuniculus.html" class="mosh-btn gizmo-btn" data-label="Oryctolagus cuniculus">Oryctolagus cuniculus</a>
-        </div>
-        <div class="orbit-node">
-          <a href="idm11.html" class="mosh-btn gizmo-btn" data-label="IDM11 Processer">IDM11 Processer</a>
-        </div>
-        <div class="orbit-node">
-          <a href="javascript:void(0)" class="mosh-btn gizmo-btn" data-label="wip5" data-wip="1">?</a>
-        </div>
-      </nav>
+.wing-label { font-size: 0.7rem; letter-spacing: 0.25em; color: var(--muted); opacity: 0.85; margin-bottom: -0.9rem; }
+.arc-left .wing-label { transform: translateX(70px); }
+.arc-right .wing-label { transform: translateX(-70px); color: #ff7ab8; }
 
-    </div>
-  </main>
+.arc-left .orbit-node:nth-of-type(1), .arc-left .orbit-node:nth-of-type(4) { transform: translateX(75px); }
+.arc-left .orbit-node:nth-of-type(2), .arc-left .orbit-node:nth-of-type(3) { transform: translateX(-95px); }
 
-  <script>
-    if (window.location.search.indexOf('matrix=1') !== -1) {
-      history.replaceState(null, '', './');
-      const c = document.createElement('canvas');
-      c.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;z-index:9999;pointer-events:none;';
-      document.body.appendChild(c);
-      const x = c.getContext('2d');
-      const w = c.width = window.innerWidth;
-      const h = c.height = window.innerHeight;
-      const cols = Math.floor(w / 18);
-      const g = '01φπΔΩΣ⬡◈✦✧⊕⊗†‡';
-      const head = new Array(cols).fill(0).map(() => -Math.floor(Math.random() * 14));
-      let frame = 0;
-      (function drain() {
-        x.clearRect(0, 0, w, h);
-        x.font = '15px monospace';
-        let active = false;
-        for (let i = 0; i < cols; i++) {
-          const yTop = head[i] * 18;
-          if (yTop < h) active = true;
-          for (let r = Math.max(0, head[i]); r * 18 < h + 18; r++) {
-            x.fillStyle = r === head[i] ? '#e8f5ee' : (Math.random() < 0.12 ? '#d4621c' : '#00ff66');
-            x.fillText(g[(i + r + frame) % g.length], i * 18, r * 18);
-          }
-          head[i] += 2;
-        }
-        frame++;
-        if (active) requestAnimationFrame(drain);
-        else c.remove();
-      })();
-    }
+.arc-right .orbit-node:nth-of-type(1), .arc-right .orbit-node:nth-of-type(4) { transform: translateX(-75px); }
+.arc-right .orbit-node:nth-of-type(2), .arc-right .orbit-node:nth-of-type(3) { transform: translateX(95px); }
 
-    let uiAudioCtx = null;
-    function playGlitchBleep() {
-      try {
-        if (!uiAudioCtx) {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          uiAudioCtx = new AC();
-        }
-        if (uiAudioCtx.state === 'suspended') uiAudioCtx.resume();
-        const now = uiAudioCtx.currentTime;
-        const freqs = new Array(1320, 1760, 980, 2240, 660);
-        freqs.forEach((f, idx) => {
-          const t = now + idx * 0.032;
-          const osc = uiAudioCtx.createOscillator();
-          const gain = uiAudioCtx.createGain();
-          osc.type = 'square';
-          osc.frequency.setValueAtTime(f, t);
-          osc.frequency.setValueAtTime(f * 1.25, t + 0.015);
-          gain.gain.setValueAtTime(0.36, t);
-          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.03);
-          osc.connect(gain);
-          gain.connect(uiAudioCtx.destination);
-          osc.start(t);
-          osc.stop(t + 0.032);
-        });
-      } catch (e) {}
-    }
+.mosh-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.72rem 1.25rem;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  color: var(--text);
+  background: var(--panel);
+  border: 1.5px solid rgba(107, 132, 255, 0.45);
+  border-radius: 4px;
+  backdrop-filter: blur(6px);
+  cursor: pointer;
+  opacity: 0;
+  clip-path: inset(0 100% 0 0);
+  transition: opacity 0.45s ease, clip-path 0.55s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
 
-    let wipResetTimer = null;
+.gizmo-btn { border-color: rgba(255, 42, 133, 0.5); }
+.mosh-btn.emerged { opacity: 1; clip-path: inset(0 0% 0 0); }
+.mosh-btn:hover {
+  border-color: var(--cyan);
+  background: rgba(107, 132, 255, 0.22);
+  box-shadow: -3px 0 0 var(--magenta), 3px 0 0 var(--cyan), 0 0 22px var(--periwinkle-glow);
+}
 
-    function triggerInlineWip(btnEl) {
-      clearTimeout(wipResetTimer);
-      playGlitchBleep();
+.bottom-left-hud {
+  position: fixed;
+  bottom: clamp(1.1rem, 3vh, 2rem);
+  left: clamp(1.2rem, 3vw, 2.2rem);
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+  background: var(--panel);
+  border: 1px solid rgba(107, 132, 255, 0.28);
+  backdrop-filter: blur(6px);
+  padding: 0.45rem 0.85rem;
+  border-radius: 4px;
+}
 
-      const hud = document.querySelector('.type-hud');
-      const buf = document.getElementById('typed-buffer');
-      const ph = document.getElementById('type-placeholder');
-      if (hud && buf && ph) {
-        hud.classList.add('is-wip');
-        ph.style.display = 'none';
-        buf.textContent = 'UNDER CONSTRUCTION';
-      }
-      if (btnEl) {
-        btnEl.classList.remove('is-bleeping');
-        void btnEl.offsetWidth;
-        btnEl.classList.add('is-bleeping');
-      }
-      wipResetTimer = setTimeout(() => {
-        if (hud && buf && ph) {
-          hud.classList.remove('is-wip');
-          buf.textContent = '';
-          ph.style.display = '';
-        }
-        if (btnEl) btnEl.classList.remove('is-bleeping');
-      }, 1500);
-    }
+.bottom-left-hud strong { color: var(--text); font-weight: 700; }
 
-    window.addEventListener('click', (e) => {
-      const btn = e.target.closest('a.mosh-btn[data-wip="1"]');
-      if (!btn) return;
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      triggerInlineWip(btn);
-    }, true);
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--cyan);
+  box-shadow: 0 0 8px var(--cyan);
+}
 
-    document.querySelectorAll('a.mosh-btn[data-wip="1"]').forEach((btn) => {
-      btn.textContent = '?';
-      new MutationObserver(() => {
-        if (btn.textContent !== '?') btn.textContent = '?';
-      }).observe(btn, { childList: true, characterData: true, subtree: true });
-    });
-
-    if (window.location.search.indexOf('wip=1') !== -1) {
-      history.replaceState(null, '', './');
-      setTimeout(() => triggerInlineWip(null), 120);
-    }
-  </script>
-  <script src="script.js?v=5"></script>
-</body>
-</html>
+@media (max-width: 960px) {
+  .orbital-stage { grid-template-columns: 1fr 1fr; gap: 1.75rem 1rem; margin-bottom: 3rem; }
+  .center-core { grid-column: 1 / -1; order: -1; margin-bottom: 0.5rem; }
+  .logo-glitch-stage img { width: min(290px, 72vw); }
+  .arc-left, .arc-right { justify-self: center; align-items: center; }
+  .arc-left .wing-label, .arc-right .wing-label, .orbit-node { transform: none !important; }
+  .mosh-btn { font-size: 0.78rem; padding: 0.55rem 0.9rem; }
+}
