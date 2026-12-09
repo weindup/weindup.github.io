@@ -68,6 +68,55 @@ window.addEventListener('mousemove', () => {
   if (Math.random() < 0.18) moshEnergy = Math.min(24, moshEnergy + 2);
 });
 
+/* Synthesized Web Audio API Glitch Burst */
+let audioCtx = null;
+function playGlitchSound() {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+
+    const now = audioCtx.currentTime;
+
+    const bufferSize = audioCtx.sampleRate * 0.18;
+    const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    const output = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      output[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.45));
+    }
+    const whiteNoise = audioCtx.createBufferSource();
+    whiteNoise.buffer = noiseBuffer;
+
+    const noiseFilter = audioCtx.createBiquadFilter();
+    noiseFilter.type = 'bandpass';
+    noiseFilter.frequency.setValueAtTime(1400, now);
+    noiseFilter.Q.value = 3.5;
+
+    const noiseGain = audioCtx.createGain();
+    noiseGain.gain.setValueAtTime(0.22, now);
+    noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+
+    whiteNoise.connect(noiseFilter);
+    noiseFilter.connect(noiseGain);
+    noiseGain.connect(audioCtx.destination);
+    whiteNoise.start(now);
+
+    const osc = audioCtx.createOscillator();
+    const oscGain = audioCtx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(320, now);
+    osc.frequency.exponentialRampToValueAtTime(68, now + 0.22);
+
+    oscGain.gain.setValueAtTime(0.14, now);
+    oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+
+    osc.connect(oscGain);
+    oscGain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.22);
+  } catch (e) {}
+}
+
+/* Glitch Scramble Reveal for Orbital Nodes */
 const glitchGlyphs = '█▓▒░#@$%&*01/\\<>';
 const buttons = Array.from(document.querySelectorAll('.mosh-btn'));
 
@@ -104,6 +153,7 @@ function decodeButtonsSequence(baseDelay = 220, stagger = 140, totalFrames = 14)
 
 decodeButtonsSequence(220, 140, 14);
 
+/* Seamless Chamber Loader & Navigation */
 function launchSeamlessChamber(url) {
   if (activeChamberFrame) return;
   const iframe = document.createElement('iframe');
@@ -130,16 +180,24 @@ window.addEventListener('message', (e) => {
   }
 });
 
+/* Floating Terminal Toast for Locked Modules */
+const glitchToast = document.createElement('div');
+glitchToast.className = 'glitch-toast';
+glitchToast.textContent = '// ACCESS_DENIED :: UNDER CONSTRUCTION';
+document.body.appendChild(glitchToast);
+let toastTimer;
+
 buttons.forEach((btn) => {
   btn.addEventListener('click', (e) => {
     const href = btn.getAttribute('href');
     if (!href) return;
     if (href === '#construction') {
       e.preventDefault();
-      triggerMoshBurst(34, 420);
-      const orig = btn.dataset.label;
-      btn.textContent = 'UNDER CONSTRUCTION';
-      setTimeout(() => { btn.textContent = orig; }, 1600);
+      playGlitchSound();
+      triggerMoshBurst(44, 520);
+      glitchToast.classList.add('active');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => glitchToast.classList.remove('active'), 2200);
       return;
     }
     e.preventDefault();
@@ -157,6 +215,7 @@ buttons.forEach((btn) => {
 if (logoStage) {
   logoStage.style.cursor = 'pointer';
   logoStage.addEventListener('click', () => {
+    playGlitchSound();
     triggerMoshBurst(48, 650);
     decodeButtonsSequence(80, 90, 12);
   });
