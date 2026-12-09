@@ -1,7 +1,6 @@
 const canvas = document.getElementById('mosh-canvas');
 const ctx = canvas.getContext('2d');
 const logoStage = document.getElementById('logo-stage');
-const typeHud = document.querySelector('.type-hud');
 let w, h;
 let moshEnergy = 20;
 let spikeTimer;
@@ -69,28 +68,9 @@ window.addEventListener('mousemove', () => {
   if (Math.random() < 0.18) moshEnergy = Math.min(24, moshEnergy + 2);
 });
 
+/* Glitch Scramble Reveal for Top Links + Mystery Oval */
 const glitchGlyphs = '█▓▒░#@$%&*01/\\<>';
 const buttons = Array.from(document.querySelectorAll('.mosh-btn'));
-const bufferEl = document.getElementById('typed-buffer');
-const placeholderEl = document.getElementById('type-placeholder');
-let typed = '';
-
-function renderButtonLabel(btn, query) {
-  const label = btn.dataset.label;
-  if (!query) {
-    btn.innerHTML = `${label} <span class="enter-hint">ENTER ↵</span>`;
-    return;
-  }
-  const idx = label.toLowerCase().indexOf(query);
-  if (idx !== -1) {
-    const before = label.slice(0, idx);
-    const match = label.slice(idx, idx + query.length);
-    const after = label.slice(idx + query.length);
-    btn.innerHTML = `${before}<span class="matched-chars">${match}</span>${after} <span class="enter-hint">ENTER ↵</span>`;
-  } else {
-    btn.innerHTML = `${label} <span class="enter-hint">ENTER ↵</span>`;
-  }
-}
 
 function decodeButtonsSequence(baseDelay = 220, stagger = 140, totalFrames = 14) {
   buttons.forEach((btn, idx) => {
@@ -116,7 +96,7 @@ function decodeButtonsSequence(baseDelay = 220, stagger = 140, totalFrames = 14)
 
         if (frame >= totalFrames) {
           clearInterval(interval);
-          renderButtonLabel(btn, '');
+          btn.textContent = targetText;
         }
       }, 34);
     }, baseDelay + idx * stagger);
@@ -124,6 +104,24 @@ function decodeButtonsSequence(baseDelay = 220, stagger = 140, totalFrames = 14)
 }
 
 decodeButtonsSequence(220, 140, 14);
+
+/* Mystery Oval Click -> Under Construction Glitch Readout */
+const mysteryOval = document.getElementById('mystery-oval');
+const constructionBanner = document.getElementById('construction-banner');
+let bannerTimer;
+
+if (mysteryOval && constructionBanner) {
+  mysteryOval.addEventListener('click', () => {
+    triggerMoshBurst(34, 420);
+    constructionBanner.classList.add('visible');
+    clearTimeout(bannerTimer);
+    bannerTimer = setTimeout(() => {
+      constructionBanner.classList.remove('visible');
+    }, 2800);
+  });
+}
+
+/* Seamless Chamber Loader & Navigation */
 function launchSeamlessChamber(url) {
   if (activeChamberFrame) return;
   const iframe = document.createElement('iframe');
@@ -138,22 +136,8 @@ function launchSeamlessChamber(url) {
 
 window.addEventListener('message', (e) => {
   if (e.data === 'neurocol-melting') {
-    typed = '';
-    updateTypingState();
     moshEnergy = 54;
     triggerMoshBurst(52, 1550);
-
-    if (typeHud) {
-      typeHud.style.transition = 'none';
-      typeHud.style.transform = 'translateX(-22px) skewX(16deg)';
-      typeHud.style.opacity = '0';
-      setTimeout(() => {
-        typeHud.style.transition = 'transform 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2), opacity 0.45s ease';
-        typeHud.style.transform = 'translateX(0) skewX(0deg)';
-        typeHud.style.opacity = '1';
-      }, 320);
-    }
-
     decodeButtonsSequence(300, 120, 20);
   } else if (e.data === 'neurocol-closed') {
     if (activeChamberFrame) {
@@ -179,61 +163,10 @@ buttons.forEach((btn) => {
   });
 });
 
-function updateTypingState() {
-  bufferEl.textContent = typed;
-  placeholderEl.style.display = typed.length ? 'none' : 'inline';
-
-  const q = typed.toLowerCase().trim();
-  let matchedButtons = [];
-
-  buttons.forEach((btn) => {
-    const label = btn.dataset.label.toLowerCase();
-    btn.classList.remove('is-match', 'is-exact', 'dimmed');
-    renderButtonLabel(btn, q);
-
-    if (!q) return;
-
-    if (label.startsWith(q) || label.includes(q)) {
-      btn.classList.add('is-match');
-      matchedButtons.push(btn);
-      if (label === q || (matchedButtons.length === 1 && q.length >= 2)) {
-        btn.classList.add('is-exact');
-      }
-    } else {
-      btn.classList.add('dimmed');
-    }
-  });
-
-  if (matchedButtons.length > 1) {
-    matchedButtons.forEach((b) => {
-      if (b.dataset.label.toLowerCase() !== q) b.classList.remove('is-exact');
-    });
-  }
+/* Bottom-Left Visit Counter */
+const visitCountEl = document.getElementById('visit-count');
+if (visitCountEl) {
+  let count = parseInt(localStorage.getItem('weindup_visits') || '0', 10) + 1;
+  localStorage.setItem('weindup_visits', count);
+  visitCountEl.textContent = String(count).padStart(5, '0');
 }
-
-window.addEventListener('keydown', (e) => {
-  if (activeChamberFrame) return;
-  if (e.ctrlKey || e.metaKey || e.altKey) return;
-  if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
-
-  if (e.key === 'Backspace') {
-    e.preventDefault();
-    typed = typed.slice(0, -1);
-    triggerMoshBurst(6);
-    updateTypingState();
-  } else if (e.key === 'Escape') {
-    typed = '';
-    updateTypingState();
-  } else if (e.key === 'Enter' && typed.trim().length > 0) {
-    const target = document.querySelector('.mosh-btn.is-exact') || document.querySelector('.mosh-btn.is-match');
-    if (target) {
-      e.preventDefault();
-      target.click();
-    }
-  } else if (e.key.length === 1 && /[a-zA-Z0-9\s\-]/.test(e.key)) {
-    e.preventDefault();
-    typed += e.key;
-    triggerMoshBurst(12);
-    updateTypingState();
-  }
-});
