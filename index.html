@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://googleapis.com; font-src 'self' https://gstatic.com; img-src 'self' data:; connect-src 'self' https://weindup-counter.deanweindling.workers.dev; frame-src 'self';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://googleapis.com; font-src 'self' https://gstatic.com; img-src 'self' data:; connect-src 'self' https://workers.dev; frame-src 'self';" />
   <title>Weind Up</title>
   <link rel="preconnect" href="https://googleapis.com">
   <link rel="preconnect" href="https://gstatic.com" crossorigin>
@@ -16,13 +16,13 @@
 
   <main class="hero-locked">
     <div class="orbital-stage">
-      <!-- Left Orbital Wing -->
+      <!-- Left Orbital Wing (Periwinkle / Visuals & Lore) -->
       <div class="orbit-wing arc-left">
-        <span class="wing-label">// LOGS &amp; HOBBIES</span>
-        <a href="#construction" class="mosh-btn orbit-node locked-node">? ? ?</a>
-        <a href="#construction" class="mosh-btn orbit-node locked-node">? ? ?</a>
-        <a href="#construction" class="mosh-btn orbit-node locked-node">? ? ?</a>
-        <a href="#construction" class="mosh-btn orbit-node locked-node">? ? ?</a>
+        <a href="doom-comfort.html" class="mosh-btn orbit-node">Doom Comfort</a>
+        <a href="#construction" class="mosh-btn orbit-node locked-node">Barren 'n' Forlorn</a>
+        <a href="#construction" class="mosh-btn orbit-node locked-node">Dirty Origins</a>
+        <a href="#construction" class="mosh-btn orbit-node locked-node">Review Archive</a>
+        <a href="#construction" class="mosh-btn orbit-node locked-node">Safe House</a>
       </div>
 
       <!-- Center Logo -->
@@ -34,13 +34,13 @@
         </div>
       </div>
 
-      <!-- Right Orbital Wing -->
+      <!-- Right Orbital Wing (Magenta / Audio & Experimentation) -->
       <div class="orbit-wing arc-right">
-        <span class="wing-label">// GIZMOS &amp; SOUND</span>
         <a href="neurocol.html" class="mosh-btn gizmo-btn orbit-node">NEUROCOL</a>
-        <a href="oryctolagus-cuniculus.html" class="mosh-btn gizmo-btn orbit-node">Oryctolagus cuniculus</a>
+        <a href="oryctolagus.html" class="mosh-btn gizmo-btn orbit-node">Oryctolagus Cuniculus</a>
         <a href="idm11.html" class="mosh-btn gizmo-btn orbit-node">IDM11 Processer</a>
-        <a href="#construction" class="mosh-btn orbit-node locked-node">? ? ?</a>
+        <a href="#construction" class="mosh-btn gizmo-btn orbit-node locked-node">Cyber-Synthesis</a>
+        <a href="#construction" class="mosh-btn gizmo-btn orbit-node locked-node">Soon...</a>
       </div>
     </div>
   </main>
