@@ -15,7 +15,6 @@
       --crimson: #cc143c;
       --rust: #a83224;
       --bone: #f2eef0;
-      --slate: #140b10;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -27,6 +26,7 @@
       background: var(--bg);
       color: var(--bone);
       font-family: 'Silkscreen', monospace;
+      user-select: none;
     }
 
     #layer-mosh, #layer-circuits {
@@ -55,46 +55,20 @@
 
     .hud-top {
       position: fixed;
-      top: clamp(1.1rem, 3vh, 1.9rem);
-      left: clamp(1.2rem, 3vw, 2.2rem);
+      top: clamp(1.2rem, 3.2vh, 2.1rem);
+      left: clamp(1.4rem, 3.2vw, 2.4rem);
       z-index: 5;
     }
 
-    .mosh-btn {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      padding: 0.65rem 1.15rem;
-      font-family: 'Silkscreen', monospace;
-      font-size: 0.78rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      text-decoration: none;
-      color: var(--bone);
-      background: var(--slate);
-      border: 1.5px solid var(--crimson);
-      box-shadow: 3px 3px 0 #000;
-      cursor: pointer;
-      transition: background 0.12s steps(1), border-color 0.12s steps(1), transform 0.08s steps(1);
-    }
-
-    .mosh-btn:hover {
-      background: #240812;
-      border-color: var(--bone);
-      box-shadow: -2px 0 0 var(--crimson), 2px 0 0 var(--rust), 3px 3px 0 #000;
-    }
-
-    .mosh-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #000; }
-
-    /* Boxless Glowing Next Assertion Trigger */
-    .next-text-btn {
+    /* Boxless Glowing Escape Trigger */
+    .esc-text-btn {
+      display: inline-block;
       font-family: 'Silkscreen', monospace;
       font-size: 0.88rem;
       font-weight: 700;
       letter-spacing: 0.14em;
       text-transform: uppercase;
+      text-decoration: none;
       color: var(--bone);
       background: transparent;
       border: none;
@@ -108,7 +82,7 @@
       transition: color 0.12s steps(1), text-shadow 0.12s steps(1), transform 0.08s steps(1);
     }
 
-    .next-text-btn:hover {
+    .esc-text-btn:hover {
       color: #ffffff;
       text-shadow:
         0 0 14px #ffffff,
@@ -117,79 +91,24 @@
         2.5px 0 0 var(--rust);
     }
 
-    .next-text-btn:active {
-      transform: translateX(3px);
+    .esc-text-btn:active {
+      transform: translateX(-3px);
     }
 
+    /* Centered Interactive Ein Sof Stage */
     .stage {
       position: fixed;
       inset: 0;
       z-index: 4;
-      display: grid;
-      grid-template-columns: 1.15fr 0.95fr;
-      align-items: center;
-      padding: clamp(4.5rem, 9vh, 6rem) clamp(1.5rem, 6vw, 5.5rem) clamp(2rem, 5vh, 3.5rem);
-      gap: clamp(1.5rem, 4vw, 3rem);
-    }
-
-    .assertion-zone {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      justify-content: center;
-      max-width: 600px;
-      gap: 1.85rem;
-    }
-
-    .quote-output {
-      min-height: 5.2em;
-      font-family: 'Silkscreen', monospace;
-      font-size: clamp(1.02rem, 1.7vw, 1.36rem);
-      font-weight: 700;
-      line-height: 1.78;
-      color: var(--bone);
-      text-shadow:
-        -2px -2px 0 #000, 0px -2px 0 #000, 2px -2px 0 #000,
-        -2px  0px 0 #000,                   2px  0px 0 #000,
-        -2px  2px 0 #000, 0px  2px 0 #000, 2px  2px 0 #000,
-         3px  3px 0 #000;
-    }
-
-    .quote-output.spike {
-      transform: skewX(-6deg);
-      text-shadow: -3px 0 0 var(--crimson), 3px 0 0 var(--rust), 3px 3px 0 #000;
-    }
-
-    .cursor-block {
-      display: inline-block;
-      width: 0.62em;
-      height: 1.02em;
-      background: var(--crimson);
-      border: 1px solid #000;
-      vertical-align: -0.14em;
-      margin-left: 5px;
-      animation: blinkCursor 0.8s steps(1) infinite;
-    }
-
-    @keyframes blinkCursor { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
-
-    .monad-zone {
       display: flex;
       align-items: center;
       justify-content: center;
-      pointer-events: none;
     }
 
     #monad-canvas {
-      width: min(490px, 46vw, 76vh);
-      height: min(490px, 46vw, 76vh);
-    }
-
-    @media (max-width: 860px) {
-      .stage { grid-template-columns: 1fr; grid-template-rows: auto 1fr; padding-top: 4.5rem; }
-      .monad-zone { order: -1; }
-      #monad-canvas { width: min(270px, 38vh); height: min(270px, 38vh); }
-      .assertion-zone { max-width: 92vw; }
+      width: min(560px, 84vw, 82vh);
+      height: min(560px, 84vw, 82vh);
+      cursor: pointer;
     }
   </style>
 </head>
@@ -199,36 +118,14 @@
   <div class="scanlines"></div>
 
   <header class="hud-top">
-    <a href="index.html" id="esc-btn" class="mosh-btn">&lt; ESC // WEINDUP</a>
+    <a href="index.html" id="esc-btn" class="esc-text-btn">&lt; ESC // WEINDUP</a>
   </header>
 
   <main class="stage">
-    <section class="assertion-zone" aria-live="polite">
-      <p id="quote-text" class="quote-output"></p>
-      <button type="button" id="next-quote-btn" class="next-text-btn">NEXT ASSERTION &gt;</button>
-    </section>
-
-    <div class="monad-zone">
-      <canvas id="monad-canvas" width="540" height="540"></canvas>
-    </div>
+    <canvas id="monad-canvas" width="540" height="540" title="Disturb the Singularity"></canvas>
   </main>
 
   <script>
-    const assertions = [
-      "You are going to die.",
-      "It's okay to be perceived. You have no choice.",
-      "We have no option but to make the mistakes we will make.",
-      "You are completely responsible for the choices you get to make.",
-      "Do or don't, you will regret it either way.",
-      "Nothing is waiting at the end of the checklist.",
-      "Nobody is coming to steer for you.",
-      "Closure does not exist. Most doors simply rust shut.",
-      "You cannot control how anyone remembers you.",
-      "Hope is just debt borrowed against tomorrow.",
-      "Everyone is too busy drowning in their own head to dissect yours.",
-      "You do not need a grand purpose to justify existing."
-    ];
-
     const mCanvas = document.getElementById('layer-mosh');
     const mCtx = mCanvas.getContext('2d');
     const cCanvas = document.getElementById('layer-circuits');
@@ -250,7 +147,7 @@
     const moshPalette = new Array('#cc143c', '#6e0b22', '#380612', '#9e2a1c', '#12070c', '#4d0a1a');
 
     function triggerMoshSpike(intensity = 36) {
-      moshEnergy = Math.min(58, moshEnergy + intensity);
+      moshEnergy = Math.min(62, moshEnergy + intensity);
       for (let i = 0; i < 20; i++) {
         mCtx.fillStyle = moshPalette[Math.floor(Math.random() * moshPalette.length)];
         mCtx.globalAlpha = 0.28;
@@ -474,26 +371,24 @@
 
     let monadTime = 0;
     let monadGlitch = 0;
+    let isHolding = false;
+    let holdPull = 0;
 
     function drawCircularEinSofMonad(ctx, t) {
       ctx.clearRect(0, 0, MW, MH);
 
-      const shadowGrad = ctx.createRadialGradient(CX, CY, 150, CX, CY, 258);
-      shadowGrad.addColorStop(0, 'rgba(7, 4, 7, 0.96)');
-      shadowGrad.addColorStop(0.78, 'rgba(7, 4, 7, 0.88)');
-      shadowGrad.addColorStop(1, 'rgba(7, 4, 7, 0)');
-      ctx.fillStyle = shadowGrad;
-      ctx.beginPath();
-      ctx.arc(CX, CY, 258, 0, Math.PI * 2);
-      ctx.fill();
+      // Gravity pull factor when holding down the singularity
+      const pullScale = 1 - holdPull * 0.28;
+      const spinBoost = 1 + holdPull * 4.5;
 
       wallBlocks.forEach((b) => {
-        b.angle += b.speed;
-        if (Math.random() < 0.08) b.flicker = Math.random();
+        b.angle += b.speed * spinBoost;
+        if (Math.random() < 0.08 + holdPull * 0.2) b.flicker = Math.random();
         if (b.flicker < 0.25) return;
 
-        const bx = CX + Math.cos(b.angle) * b.radius - b.w / 2;
-        const by = CY + Math.sin(b.angle) * b.radius - b.h / 2;
+        const r = b.radius * pullScale;
+        const bx = CX + Math.cos(b.angle) * r - b.w / 2;
+        const by = CY + Math.sin(b.angle) * r - b.h / 2;
         ctx.fillStyle = b.flicker > 0.88 ? '#f2eef0' : (b.flicker > 0.5 ? '#cc143c' : '#4d0a1a');
         ctx.fillRect(Math.floor(bx), Math.floor(by), Math.floor(b.w), Math.floor(b.h));
       });
@@ -503,12 +398,13 @@
 
       einSofRings.forEach((ring, idx) => {
         ctx.save();
-        ctx.rotate(t * ring.speed);
+        ctx.rotate(t * ring.speed * spinBoost);
         ctx.strokeStyle = ring.col;
         ctx.lineWidth = ring.width;
         ctx.setLineDash(ring.dash);
+        const r = Math.max(44, ring.r * pullScale);
         ctx.beginPath();
-        ctx.arc(0, 0, ring.r, 0, Math.PI * 2);
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
         ctx.stroke();
         ctx.setLineDash(new Array());
 
@@ -516,8 +412,8 @@
           const nodeCount = 6 + (idx % 4) * 2;
           for (let n = 0; n < nodeCount; n++) {
             const a = (n / nodeCount) * Math.PI * 2;
-            const nx = Math.cos(a) * ring.r;
-            const ny = Math.sin(a) * ring.r;
+            const nx = Math.cos(a) * r;
+            const ny = Math.sin(a) * r;
             ctx.fillStyle = '#070407';
             ctx.beginPath();
             ctx.arc(nx, ny, 3.5, 0, Math.PI * 2);
@@ -529,29 +425,34 @@
       });
 
       ctx.save();
-      ctx.rotate(t * 0.08);
+      ctx.rotate(t * 0.08 * spinBoost);
       ctx.strokeStyle = '#6e0b22';
       ctx.lineWidth = 1.2;
       for (let i = 0; i < 16; i++) {
         const a = (i / 16) * Math.PI * 2;
         const jog = a + (i % 2 === 0 ? 0.08 : -0.08);
+        const r1 = Math.max(44, 72 * pullScale);
+        const r2 = Math.max(44, 142 * pullScale);
+        const r3 = Math.max(44, 204 * pullScale);
 
         ctx.beginPath();
-        ctx.moveTo(Math.cos(a) * 72, Math.sin(a) * 72);
-        ctx.lineTo(Math.cos(a) * 142, Math.sin(a) * 142);
-        ctx.lineTo(Math.cos(jog) * 204, Math.sin(jog) * 204);
+        ctx.moveTo(Math.cos(a) * r1, Math.sin(a) * r1);
+        ctx.lineTo(Math.cos(a) * r2, Math.sin(a) * r2);
+        ctx.lineTo(Math.cos(jog) * r3, Math.sin(jog) * r3);
         ctx.stroke();
       }
       ctx.restore();
 
+      // Pitch-black Singularity Core
       ctx.fillStyle = '#040204';
       ctx.beginPath();
       ctx.arc(0, 0, 42, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = '#cc143c';
+      ctx.strokeStyle = holdPull > 0.2 ? '#f2eef0' : '#cc143c';
       ctx.lineWidth = 2.2;
       ctx.stroke();
 
+      // Hieroglyphic Monad Glyph inside Core
       ctx.strokeStyle = '#f2eef0';
       ctx.fillStyle = '#f2eef0';
       ctx.lineWidth = 2.0;
@@ -587,6 +488,14 @@
 
     function renderBlackwallMonad() {
       monadTime += 0.015;
+      if (isHolding) {
+        holdPull = Math.min(1, holdPull + 0.025);
+        monadGlitch = Math.max(monadGlitch, holdPull * 10);
+        if (Math.random() < 0.35) moshEnergy = Math.min(48, moshEnergy + 3);
+      } else if (holdPull > 0) {
+        holdPull = Math.max(0, holdPull - 0.08);
+      }
+
       if (monadGlitch > 0) monadGlitch *= 0.88;
       monadCtx.clearRect(0, 0, MW, MH);
 
@@ -618,6 +527,8 @@
     let bitcrusherNode = null;
     let dryOrganBus = null;
     let crushOrganBus = null;
+    let subDroneOsc = null;
+    let subDroneGain = null;
 
     const generativeChords = new Array(
       new Array(73.42, 110.0, 146.83, 174.61, 220.0, 329.63),
@@ -646,7 +557,7 @@
       if (!synthCtx) {
         synthCtx = new (window.AudioContext || window.webkitAudioContext)();
         masterGain = synthCtx.createGain();
-        masterGain.gain.value = 0.6;
+        masterGain.gain.value = 0.62;
 
         const mainLpf = synthCtx.createBiquadFilter();
         mainLpf.type = 'lowpass';
@@ -686,6 +597,16 @@
         roomWet.connect(masterGain);
 
         masterGain.connect(synthCtx.destination);
+
+        // Continuous sub-bass pressure oscillator for hold interaction
+        subDroneOsc = synthCtx.createOscillator();
+        subDroneGain = synthCtx.createGain();
+        subDroneOsc.type = 'sawtooth';
+        subDroneOsc.frequency.value = 36.71; // Low D1
+        subDroneGain.gain.value = 0.0001;
+        subDroneOsc.connect(subDroneGain);
+        subDroneGain.connect(crushOrganBus);
+        subDroneOsc.start();
       }
       if (synthCtx.state === 'suspended') synthCtx.resume().catch(() => {});
     }
@@ -772,6 +693,7 @@
       organPlaying = true;
       playNextGenerativeChord();
     }
+
     function playDoomBell() {
       try {
         ensureSynthAudio();
@@ -791,89 +713,7 @@
       } catch (e) {}
     }
 
-    function playReaperVoice(char) {
-      if (!char || char === ' ' || char === '.' || char === ',') return;
-      ensureSynthAudio();
-      if (!synthCtx || synthCtx.state !== 'running') return;
-
-      const now = synthCtx.currentTime;
-      const voiceOsc = synthCtx.createOscillator();
-      const gravelOsc = synthCtx.createOscillator();
-      const formant = synthCtx.createBiquadFilter();
-      const voiceGain = synthCtx.createGain();
-
-      const basePitch = 58 + Math.random() * 18;
-      voiceOsc.type = 'sawtooth';
-      voiceOsc.frequency.setValueAtTime(basePitch, now);
-      voiceOsc.frequency.exponentialRampToValueAtTime(basePitch * 0.74, now + 0.065);
-
-      gravelOsc.type = 'square';
-      gravelOsc.frequency.setValueAtTime(basePitch * 0.5, now);
-      gravelOsc.frequency.exponentialRampToValueAtTime(basePitch * 0.4, now + 0.065);
-
-      formant.type = 'bandpass';
-      formant.frequency.setValueAtTime(280 + Math.random() * 80, now);
-      formant.Q.value = 2.6;
-
-      voiceGain.gain.setValueAtTime(0.001, now);
-      voiceGain.gain.linearRampToValueAtTime(0.36, now + 0.008);
-      voiceGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.072);
-
-      voiceOsc.connect(formant);
-      gravelOsc.connect(formant);
-      formant.connect(voiceGain);
-      voiceGain.connect(masterGain);
-
-      voiceOsc.start(now);
-      gravelOsc.start(now);
-      voiceOsc.stop(now + 0.075);
-      gravelOsc.stop(now + 0.075);
-    }
-
-    const quoteTextEl = document.getElementById('quote-text');
-    const nextQuoteBtn = document.getElementById('next-quote-btn');
-    let recentHistory = new Array();
-    let typeTimer = null;
-    let currentAssertionText = '';
-
-    function pickNextAssertion() {
-      const maxHistory = Math.max(1, Math.floor(assertions.length / 2));
-      const candidates = assertions
-        .map((_, idx) => idx)
-        .filter((idx) => !recentHistory.includes(idx));
-      const chosenIdx = candidates[Math.floor(Math.random() * candidates.length)];
-      recentHistory.push(chosenIdx);
-      if (recentHistory.length > maxHistory) recentHistory.shift();
-      return assertions[chosenIdx];
-    }
-
-    function renderAssertion(reuseCurrent = false) {
-      clearTimeout(typeTimer);
-      if (!reuseCurrent) currentAssertionText = pickNextAssertion();
-      const fullText = currentAssertionText;
-      quoteTextEl.innerHTML = '<span class="cursor-block"></span>';
-      quoteTextEl.classList.add('spike');
-      setTimeout(() => quoteTextEl.classList.remove('spike'), 220);
-
-      let charPos = 0;
-      function stepType() {
-        if (charPos >= fullText.length) return;
-        const currentChar = fullText[charPos];
-        charPos++;
-
-        quoteTextEl.innerHTML = `${fullText.slice(0, charPos)}<span class="cursor-block"></span>`;
-        playReaperVoice(currentChar);
-
-        let delay = 36;
-        if (currentChar === '.') delay = 250;
-        else if (currentChar === ',') delay = 140;
-        typeTimer = setTimeout(stepType, delay);
-      }
-      stepType();
-    }
-
     startDungeonOrgan();
-    renderAssertion(false);
 
     let audioUnlocked = false;
     const unlockAllAudio = () => {
@@ -884,7 +724,6 @@
           audioUnlocked = true;
           clearTimeout(chordTimer);
           playNextGenerativeChord();
-          renderAssertion(true);
         });
       } else if (synthCtx && synthCtx.state === 'running') {
         audioUnlocked = true;
@@ -894,17 +733,42 @@
       window.addEventListener(evt, unlockAllAudio, { once: true });
     });
 
-    if (nextQuoteBtn) {
-      nextQuoteBtn.addEventListener('click', () => {
+    /* Interactive Singularity Core: Click & Hold to Disturb Blackwall */
+    if (monadCanvas) {
+      monadCanvas.addEventListener('pointerdown', () => {
         ensureSynthAudio();
         if (synthCtx && synthCtx.state === 'suspended') synthCtx.resume();
         audioUnlocked = true;
-        monadGlitch = 14;
-        triggerMoshSpike(40);
-        triggerOrganBitcrush(1.2);
+        isHolding = true;
+        monadGlitch = 12;
+        triggerMoshSpike(34);
         playDoomBell();
-        renderAssertion(false);
+
+        if (synthCtx && subDroneGain) {
+          const now = synthCtx.currentTime;
+          subDroneGain.gain.cancelScheduledValues(now);
+          subDroneGain.gain.linearRampToValueAtTime(0.28, now + 1.2);
+          dryOrganBus.gain.linearRampToValueAtTime(0.2, now + 0.8);
+          crushOrganBus.gain.linearRampToValueAtTime(0.95, now + 0.8);
+        }
       });
+
+      const releaseSingularity = () => {
+        if (!isHolding) return;
+        isHolding = false;
+        monadGlitch = 18;
+        triggerMoshSpike(48);
+        triggerOrganBitcrush(1.4);
+
+        if (synthCtx && subDroneGain) {
+          const now = synthCtx.currentTime;
+          subDroneGain.gain.cancelScheduledValues(now);
+          subDroneGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.6);
+        }
+      };
+
+      window.addEventListener('pointerup', releaseSingularity);
+      window.addEventListener('pointercancel', releaseSingularity);
     }
 
     const escBtn = document.getElementById('esc-btn');
