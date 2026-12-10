@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://googleapis.com; font-src 'self' https://gstatic.com; img-src 'self' data:; connect-src 'self';" />
+  <title>DOOM COMFORT // WEIND UP</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #070407;
+      --maroon: #4d0a1a;
+      --crimson: #cc143c;
+      --rust: #a83224;
+      --bone: #f2eef0;
+      --slate: #140b10;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--bone);
+      font-family: 'Silkscreen', monospace;
+    }
+
+    #layer-mosh, #layer-circuits {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+    }
+    #layer-mosh { z-index: 0; }
+    #layer-circuits { z-index: 1; }
+
+    .scanlines {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 2px,
+        rgba(0, 0, 0, 0.32) 3px,
+        rgba(0, 0, 0, 0.32) 4px
+      );
+    }
+
+    .hud-top {
+      position: fixed;
+      top: clamp(1.1rem, 3vh, 1.9rem);
+      left: clamp(1.2rem, 3vw, 2.2rem);
+      z-index: 5;
+    }
+
+    .mosh-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.65rem 1.15rem;
+      font-family: 'Silkscreen', monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--bone);
+      background: var(--slate);
+      border: 1.5px solid var(--crimson);
+      box-shadow: 3px 3px 0 #000;
+      cursor: pointer;
+      transition: background 0.12s steps(1), border-color 0.12s steps(1), transform 0.08s steps(1);
+    }
+
+    .mosh-btn:hover {
+      background: #240812;
+      border-color: var(--bone);
+      box-shadow: -2px 0 0 var(--crimson), 2px 0 0 var(--rust), 3px 3px 0 #000;
+    }
+
+    .mosh-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #000; }
+
+    /* Boxless Glowing Next Assertion Trigger */
+    .next-text-btn {
+      font-family: 'Silkscreen', monospace;
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--bone);
+      background: transparent;
+      border: none;
+      padding: 0.25rem 0;
+      cursor: pointer;
+      text-shadow:
+        0 0 10px rgba(255, 255, 255, 0.65),
+        0 0 20px var(--crimson),
+        -1.5px 0 0 var(--crimson),
+        1.5px 0 0 var(--rust);
+      transition: color 0.12s steps(1), text-shadow 0.12s steps(1), transform 0.08s steps(1);
+    }
+
+    .next-text-btn:hover {
+      color: #ffffff;
+      text-shadow:
+        0 0 14px #ffffff,
+        0 0 26px var(--crimson),
+        -2.5px 0 0 var(--crimson),
+        2.5px 0 0 var(--rust);
+    }
+
+    .next-text-btn:active {
+      transform: translateX(3px);
+    }
+
+    .stage {
+      position: fixed;
+      inset: 0;
+      z-index: 4;
+      display: grid;
+      grid-template-columns: 1.15fr 0.95fr;
+      align-items: center;
+      padding: clamp(4.5rem, 9vh, 6rem) clamp(1.5rem, 6vw, 5.5rem) clamp(2rem, 5vh, 3.5rem);
+      gap: clamp(1.5rem, 4vw, 3rem);
+    }
+
+    .assertion-zone {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      max-width: 600px;
+      gap: 1.85rem;
+    }
+
+    .quote-output {
+      min-height: 5.2em;
+      font-family: 'Silkscreen', monospace;
+      font-size: clamp(1.02rem, 1.7vw, 1.36rem);
+      font-weight: 700;
+      line-height: 1.78;
+      color: var(--bone);
+      text-shadow:
+        -2px -2px 0 #000, 0px -2px 0 #000, 2px -2px 0 #000,
+        -2px  0px 0 #000,                   2px  0px 0 #000,
+        -2px  2px 0 #000, 0px  2px 0 #000, 2px  2px 0 #000,
+         3px  3px 0 #000;
+    }
+
+    .quote-output.spike {
+      transform: skewX(-6deg);
+      text-shadow: -3px 0 0 var(--crimson), 3px 0 0 var(--rust), 3px 3px 0 #000;
+    }
+
+    .cursor-block {
+      display: inline-block;
+      width: 0.62em;
+      height: 1.02em;
+      background: var(--crimson);
+      border: 1px solid #000;
+      vertical-align: -0.14em;
+      margin-left: 5px;
+      animation: blinkCursor 0.8s steps(1) infinite;
+    }
+
+    @keyframes blinkCursor { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+
+    .monad-zone {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    #monad-canvas {
+      width: min(490px, 46vw, 76vh);
+      height: min(490px, 46vw, 76vh);
+    }
+
+    @media (max-width: 860px) {
+      .stage { grid-template-columns: 1fr; grid-template-rows: auto 1fr; padding-top: 4.5rem; }
+      .monad-zone { order: -1; }
+      #monad-canvas { width: min(270px, 38vh); height: min(270px, 38vh); }
+      .assertion-zone { max-width: 92vw; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="layer-mosh"></canvas>
+  <canvas id="layer-circuits"></canvas>
+  <div class="scanlines"></div>
+
+  <header class="hud-top">
+    <a href="index.html" id="esc-btn" class="mosh-btn">&lt; ESC // WEINDUP</a>
+  </header>
+
+  <main class="stage">
+    <section class="assertion-zone" aria-live="polite">
+      <p id="quote-text" class="quote-output"></p>
+      <button type="button" id="next-quote-btn" class="next-text-btn">NEXT ASSERTION &gt;</button>
+    </section>
+
+    <div class="monad-zone">
+      <canvas id="monad-canvas" width="540" height="540"></canvas>
+    </div>
+  </main>
+
+  <script>
+    const assertions = [
+      "You are going to die.",
+      "It's okay to be perceived. You have no choice.",
+      "We have no option but to make the mistakes we will make.",
+      "You are completely responsible for the choices you get to make.",
+      "Do or don't, you will regret it either way.",
+      "Nothing is waiting at the end of the checklist.",
+      "Nobody is coming to steer for you.",
+      "Closure does not exist. Most doors simply rust shut.",
+      "You cannot control how anyone remembers you.",
+      "Hope is just debt borrowed against tomorrow.",
+      "Everyone is too busy drowning in their own head to dissect yours.",
+      "You do not need a grand purpose to justify existing."
+    ];
+
+    const mCanvas = document.getElementById('layer-mosh');
+    const mCtx = mCanvas.getContext('2d');
+    const cCanvas = document.getElementById('layer-circuits');
+    const cCtx = cCanvas.getContext('2d');
+    let mw, mh;
+    let moshEnergy = 18;
+
+    function resizeLayers() {
+      mw = mCanvas.width = window.innerWidth;
+      mh = mCanvas.height = window.innerHeight;
+      mCtx.fillStyle = '#070407';
+      mCtx.fillRect(0, 0, mw, mh);
+      cCanvas.width = mw;
+      cCanvas.height = mh;
+    }
+    window.addEventListener('resize', resizeLayers);
+    resizeLayers();
+
+    const moshPalette = new Array('#cc143c', '#6e0b22', '#380612', '#9e2a1c', '#12070c', '#4d0a1a');
+
+    function triggerMoshSpike(intensity = 36) {
+      moshEnergy = Math.min(58, moshEnergy + intensity);
+      for (let i = 0; i < 20; i++) {
+        mCtx.fillStyle = moshPalette[Math.floor(Math.random() * moshPalette.length)];
+        mCtx.globalAlpha = 0.28;
+        mCtx.fillRect(Math.random() * mw, Math.random() * mh, 40 + Math.random() * 240, 6 + Math.random() * 48);
+      }
+      mCtx.globalAlpha = 1;
+    }
+
+    function renderMosh() {
+      mCtx.fillStyle = 'rgba(7, 4, 7, 0.072)';
+      mCtx.fillRect(0, 0, mw, mh);
+
+      const blocks = Math.max(2, Math.floor(moshEnergy / 3));
+      for (let i = 0; i < blocks; i++) {
+        if (Math.random() < 0.25) {
+          mCtx.fillStyle = moshPalette[Math.floor(Math.random() * moshPalette.length)];
+          mCtx.globalAlpha = 0.14;
+          mCtx.fillRect(Math.random() * mw, Math.random() * mh, 24 + Math.random() * 130, 5 + Math.random() * 22);
+          mCtx.globalAlpha = 1;
+        }
+        const sw = 40 + Math.random() * 220;
+        const sh = 12 + Math.random() * 88;
+        const sx = Math.random() * (mw - sw);
+        const sy = Math.random() * (mh - sh);
+        const dx = sx + (Math.random() - 0.5) * (14 + moshEnergy * 1.4);
+        const dy = sy + (Math.random() - 0.45) * (10 + moshEnergy);
+        try { mCtx.drawImage(mCanvas, sx, sy, sw, sh, dx, dy, sw, sh); } catch (e) {}
+      }
+
+      if (moshEnergy > 4) moshEnergy *= 0.94;
+      requestAnimationFrame(renderMosh);
+    }
+    renderMosh();
+
+    window.addEventListener('mousemove', () => {
+      if (Math.random() < 0.16) moshEnergy = Math.min(24, moshEnergy + 2);
+    });
+    const burningEntities = new Array();
+    const fizzSparks = new Array();
+
+    function spawnBurningEntity(depthLayer) {
+      const isBright = depthLayer === 1;
+      let cx = Math.random() * mw;
+      let cy = Math.random() * mh;
+      const segments = new Array();
+      const steps = isBright ? (5 + Math.floor(Math.random() * 6)) : (7 + Math.floor(Math.random() * 7));
+
+      for (let s = 0; s < steps; s++) {
+        const angle = Math.floor(Math.random() * 8) * (Math.PI / 4);
+        const len = (isBright ? 38 : 26) + Math.random() * (isBright ? 75 : 55);
+        const nx = cx + Math.cos(angle) * len;
+        const ny = cy + Math.sin(angle) * len;
+        segments.push({ x1: cx, y1: cy, x2: nx, y2: ny, hasLoop: Math.random() < 0.45, hasCross: Math.random() < 0.35 });
+        cx = nx;
+        cy = ny;
+      }
+
+      burningEntities.push({
+        depthLayer,
+        segments,
+        progress: 0,
+        burnSpeed: (isBright ? 0.016 : 0.011) + Math.random() * 0.008,
+        life: 1.0,
+        dissolving: false,
+        dissolveRate: 0.012 + Math.random() * 0.01
+      });
+    }
+
+    for (let i = 0; i < 10; i++) spawnBurningEntity(0);
+    for (let i = 0; i < 7; i++) spawnBurningEntity(1);
+
+    function emitFizz(x, y, isBright) {
+      if (fizzSparks.length > 240) return;
+      fizzSparks.push({
+        x: x + (Math.random() - 0.5) * 6,
+        y: y + (Math.random() - 0.5) * 6,
+        vx: (Math.random() - 0.5) * 1.4,
+        vy: -0.4 - Math.random() * 1.4,
+        life: 1.0,
+        decay: 0.03 + Math.random() * 0.04,
+        isBright
+      });
+    }
+
+    function renderBurningCircuits() {
+      cCtx.clearRect(0, 0, mw, mh);
+
+      const layer0Count = burningEntities.filter(e => e.depthLayer === 0).length;
+      const layer1Count = burningEntities.filter(e => e.depthLayer === 1).length;
+      if (layer0Count < 11 && Math.random() < 0.12) spawnBurningEntity(0);
+      if (layer1Count < 7 && Math.random() < 0.09) spawnBurningEntity(1);
+
+      for (let i = burningEntities.length - 1; i >= 0; i--) {
+        const ent = burningEntities[i];
+        const isBright = ent.depthLayer === 1;
+
+        if (!ent.dissolving) {
+          ent.progress += ent.burnSpeed;
+          if (ent.progress >= 1) {
+            ent.progress = 1;
+            ent.dissolving = true;
+          }
+        } else {
+          ent.life -= ent.dissolveRate;
+          if (ent.life <= 0) {
+            burningEntities.splice(i, 1);
+            continue;
+          }
+        }
+
+        const totalSegs = ent.segments.length;
+        const activeFloat = ent.progress * totalSegs;
+        const fullSegs = Math.floor(activeFloat);
+        const partial = activeFloat - fullSegs;
+
+        cCtx.save();
+        cCtx.lineWidth = isBright ? 1.6 : 1.1;
+
+        const baseColor = isBright
+          ? `rgba(204, 20, 60, ${ent.life * 0.72})`
+          : `rgba(92, 12, 30, ${ent.life * 0.68})`;
+        const hotTipColor = isBright
+          ? `rgba(242, 238, 240, ${ent.life * 0.9})`
+          : `rgba(185, 28, 56, ${ent.life * 0.85})`;
+
+        cCtx.strokeStyle = baseColor;
+        cCtx.fillStyle = baseColor;
+
+        if (ent.dissolving) {
+          cCtx.setLineDash(new Array(Math.max(1, 8 * ent.life), (1 - ent.life) * 14));
+        }
+
+        for (let s = 0; s <= Math.min(fullSegs, totalSegs - 1); s++) {
+          const seg = ent.segments[s];
+          const t = s < fullSegs ? 1 : partial;
+          const ex = seg.x1 + (seg.x2 - seg.x1) * t;
+          const ey = seg.y1 + (seg.y2 - seg.y1) * t;
+
+          cCtx.beginPath();
+          cCtx.moveTo(seg.x1, seg.y1);
+          cCtx.lineTo(ex, ey);
+          cCtx.stroke();
+
+          if (t > 0.85 && seg.hasLoop) {
+            cCtx.beginPath();
+            cCtx.arc(seg.x2, seg.y2, isBright ? 3.5 : 2.5, 0, Math.PI * 2);
+            cCtx.stroke();
+          }
+          if (t > 0.5 && seg.hasCross) {
+            const mx = (seg.x1 + seg.x2) * 0.5;
+            const my = (seg.y1 + seg.y2) * 0.5;
+            cCtx.beginPath();
+            cCtx.moveTo(mx - 4, my - 4);
+            cCtx.lineTo(mx + 4, my + 4);
+            cCtx.stroke();
+          }
+
+          if (s === fullSegs && !ent.dissolving) {
+            cCtx.fillStyle = hotTipColor;
+            cCtx.fillRect(ex - 1.5, ey - 1.5, 3, 3);
+            if (Math.random() < 0.5) emitFizz(ex, ey, isBright);
+            cCtx.fillStyle = baseColor;
+          } else if (ent.dissolving && Math.random() < 0.07) {
+            emitFizz(ex, ey, isBright);
+          }
+        }
+        cCtx.restore();
+      }
+
+      for (let j = fizzSparks.length - 1; j >= 0; j--) {
+        const sp = fizzSparks[j];
+        sp.x += sp.vx + (Math.random() - 0.5) * 0.8;
+        sp.y += sp.vy;
+        sp.life -= sp.decay;
+        if (sp.life <= 0) {
+          fizzSparks.splice(j, 1);
+          continue;
+        }
+        cCtx.fillStyle = sp.isBright
+          ? `rgba(220, 45, 70, ${sp.life})`
+          : `rgba(130, 16, 40, ${sp.life * 0.85})`;
+        cCtx.fillRect(Math.floor(sp.x), Math.floor(sp.y), sp.isBright ? 2 : 1, sp.isBright ? 2 : 1);
+      }
+
+      requestAnimationFrame(renderBurningCircuits);
+    }
+    renderBurningCircuits();
+    const monadCanvas = document.getElementById('monad-canvas');
+    const monadCtx = monadCanvas.getContext('2d');
+    const MW = 540;
+    const MH = 540;
+    const CX = MW / 2;
+    const CY = MH / 2;
+
+    const sigilBuffer = document.createElement('canvas');
+    sigilBuffer.width = MW;
+    sigilBuffer.height = MH;
+    const sbCtx = sigilBuffer.getContext('2d');
+
+    const wallBlocks = Array.from({ length: 68 }, () => ({
+      angle: Math.random() * Math.PI * 2,
+      radius: 175 + Math.random() * 68,
+      w: 14 + Math.random() * 44,
+      h: 2 + Math.random() * 6,
+      speed: (Math.random() - 0.5) * 0.006,
+      flicker: Math.random()
+    }));
+
+    const einSofRings = new Array(
+      { r: 236, dash: new Array(18, 10, 4, 10), speed: 0.14, width: 1.4, col: '#6e0b22' },
+      { r: 222, dash: new Array(6, 14), speed: -0.22, width: 1.2, col: '#cc143c' },
+      { r: 204, dash: new Array(32, 12), speed: 0.18, width: 2.0, col: '#a81030' },
+      { r: 184, dash: new Array(), speed: -0.1, width: 1.1, col: '#4d0a1a' },
+      { r: 164, dash: new Array(14, 6, 2, 6), speed: 0.28, width: 1.6, col: '#cc143c' },
+      { r: 142, dash: new Array(4, 12), speed: -0.35, width: 1.5, col: '#f2eef0' },
+      { r: 120, dash: new Array(24, 8), speed: 0.22, width: 1.8, col: '#cc143c' },
+      { r: 96,  dash: new Array(8, 8), speed: -0.3, width: 1.3, col: '#7a0c26' },
+      { r: 72,  dash: new Array(), speed: 0.4, width: 2.0, col: '#cc143c' },
+      { r: 46,  dash: new Array(3, 6), speed: -0.5, width: 1.6, col: '#f2eef0' }
+    );
+
+    let monadTime = 0;
+    let monadGlitch = 0;
+
+    function drawCircularEinSofMonad(ctx, t) {
+      ctx.clearRect(0, 0, MW, MH);
+
+      const shadowGrad = ctx.createRadialGradient(CX, CY, 150, CX, CY, 258);
+      shadowGrad.addColorStop(0, 'rgba(7, 4, 7, 0.96)');
+      shadowGrad.addColorStop(0.78, 'rgba(7, 4, 7, 0.88)');
+      shadowGrad.addColorStop(1, 'rgba(7, 4, 7, 0)');
+      ctx.fillStyle = shadowGrad;
+      ctx.beginPath();
+      ctx.arc(CX, CY, 258, 0, Math.PI * 2);
+      ctx.fill();
+
+      wallBlocks.forEach((b) => {
+        b.angle += b.speed;
+        if (Math.random() < 0.08) b.flicker = Math.random();
+        if (b.flicker < 0.25) return;
+
+        const bx = CX + Math.cos(b.angle) * b.radius - b.w / 2;
+        const by = CY + Math.sin(b.angle) * b.radius - b.h / 2;
+        ctx.fillStyle = b.flicker > 0.88 ? '#f2eef0' : (b.flicker > 0.5 ? '#cc143c' : '#4d0a1a');
+        ctx.fillRect(Math.floor(bx), Math.floor(by), Math.floor(b.w), Math.floor(b.h));
+      });
+
+      ctx.save();
+      ctx.translate(CX, CY);
+
+      einSofRings.forEach((ring, idx) => {
+        ctx.save();
+        ctx.rotate(t * ring.speed);
+        ctx.strokeStyle = ring.col;
+        ctx.lineWidth = ring.width;
+        ctx.setLineDash(ring.dash);
+        ctx.beginPath();
+        ctx.arc(0, 0, ring.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash(new Array());
+
+        if (idx % 2 === 0) {
+          const nodeCount = 6 + (idx % 4) * 2;
+          for (let n = 0; n < nodeCount; n++) {
+            const a = (n / nodeCount) * Math.PI * 2;
+            const nx = Math.cos(a) * ring.r;
+            const ny = Math.sin(a) * ring.r;
+            ctx.fillStyle = '#070407';
+            ctx.beginPath();
+            ctx.arc(nx, ny, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      });
+
+      ctx.save();
+      ctx.rotate(t * 0.08);
+      ctx.strokeStyle = '#6e0b22';
+      ctx.lineWidth = 1.2;
+      for (let i = 0; i < 16; i++) {
+        const a = (i / 16) * Math.PI * 2;
+        const jog = a + (i % 2 === 0 ? 0.08 : -0.08);
+
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * 72, Math.sin(a) * 72);
+        ctx.lineTo(Math.cos(a) * 142, Math.sin(a) * 142);
+        ctx.lineTo(Math.cos(jog) * 204, Math.sin(jog) * 204);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      ctx.fillStyle = '#040204';
+      ctx.beginPath();
+      ctx.arc(0, 0, 42, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#cc143c';
+      ctx.lineWidth = 2.2;
+      ctx.stroke();
+
+      ctx.strokeStyle = '#f2eef0';
+      ctx.fillStyle = '#f2eef0';
+      ctx.lineWidth = 2.0;
+
+      ctx.beginPath();
+      ctx.moveTo(0, -30);
+      ctx.lineTo(0, 30);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(-18, 4);
+      ctx.lineTo(18, 4);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(0, -10, 9, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillRect(-1.5, -11.5, 3, 3);
+
+      ctx.beginPath();
+      ctx.arc(0, -23, 10, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(-6, 26, 6, Math.PI, 0, false);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(6, 26, 6, Math.PI, 0, false);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function renderBlackwallMonad() {
+      monadTime += 0.015;
+      if (monadGlitch > 0) monadGlitch *= 0.88;
+      monadCtx.clearRect(0, 0, MW, MH);
+
+      drawCircularEinSofMonad(sbCtx, monadTime);
+
+      const split = monadGlitch > 0.8 ? (2 + monadGlitch * 0.9) : 1.5;
+      monadCtx.globalAlpha = 0.85;
+      monadCtx.drawImage(sigilBuffer, -split, 0);
+      monadCtx.globalAlpha = 1.0;
+      monadCtx.drawImage(sigilBuffer, 0, 0);
+
+      const sliceCount = monadGlitch > 1 ? 8 : 2;
+      for (let s = 0; s < sliceCount; s++) {
+        if (monadGlitch > 1 || Math.random() < 0.16) {
+          const sy = 40 + Math.random() * (MH - 80);
+          const sh = 3 + Math.random() * 14;
+          const dx = (Math.random() - 0.5) * (16 + monadGlitch * 2.8);
+          try { monadCtx.drawImage(monadCanvas, 0, sy, MW, sh, dx, sy, MW, sh); } catch (e) {}
+        }
+      }
+
+      requestAnimationFrame(renderBlackwallMonad);
+    }
+    renderBlackwallMonad();
+    let synthCtx = null;
+    let organPlaying = false;
+    let chordTimer = null;
+    let masterGain = null;
+    let bitcrusherNode = null;
+    let dryOrganBus = null;
+    let crushOrganBus = null;
+
+    const generativeChords = new Array(
+      new Array(73.42, 110.0, 146.83, 174.61, 220.0, 329.63),
+      new Array(77.78, 116.54, 155.56, 196.00, 293.66),
+      new Array(49.00, 98.00, 146.83, 164.81, 233.08),
+      new Array(55.00, 110.0, 138.59, 174.61, 220.0),
+      new Array(58.27, 116.54, 146.83, 174.61, 261.63),
+      new Array(82.41, 116.54, 164.81, 196.00, 277.18),
+      new Array(55.00, 110.0, 146.83, 174.61, 293.66),
+      new Array(49.00, 130.81, 146.83, 196.00, 261.63)
+    );
+    let lastChordIdx = -1;
+
+    function makeBitcrushCurve(bits = 3.5) {
+      const n = 4096;
+      const curve = new Float32Array(n);
+      const step = Math.pow(0.5, bits);
+      for (let i = 0; i < n; i++) {
+        const x = (i * 2) / n - 1;
+        curve[i] = step * Math.floor(x / step + 0.5);
+      }
+      return curve;
+    }
+
+    function ensureSynthAudio() {
+      if (!synthCtx) {
+        synthCtx = new (window.AudioContext || window.webkitAudioContext)();
+        masterGain = synthCtx.createGain();
+        masterGain.gain.value = 0.6;
+
+        const mainLpf = synthCtx.createBiquadFilter();
+        mainLpf.type = 'lowpass';
+        mainLpf.frequency.value = 1220;
+
+        dryOrganBus = synthCtx.createGain();
+        dryOrganBus.gain.value = 1.0;
+
+        crushOrganBus = synthCtx.createGain();
+        crushOrganBus.gain.value = 0.0;
+
+        bitcrusherNode = synthCtx.createWaveShaper();
+        bitcrusherNode.curve = makeBitcrushCurve(3.5);
+
+        const crushFilter = synthCtx.createBiquadFilter();
+        crushFilter.type = 'bandpass';
+        crushFilter.frequency.value = 850;
+        crushFilter.Q.value = 1.4;
+
+        const roomDelay = synthCtx.createDelay(1.0);
+        roomDelay.delayTime.value = 0.12;
+        const roomFeedback = synthCtx.createGain();
+        roomFeedback.gain.value = 0.22;
+        const roomWet = synthCtx.createGain();
+        roomWet.gain.value = 0.25;
+
+        dryOrganBus.connect(mainLpf);
+        crushOrganBus.connect(bitcrusherNode);
+        bitcrusherNode.connect(crushFilter);
+        crushFilter.connect(mainLpf);
+
+        mainLpf.connect(masterGain);
+        mainLpf.connect(roomDelay);
+        roomDelay.connect(roomFeedback);
+        roomFeedback.connect(roomDelay);
+        roomDelay.connect(roomWet);
+        roomWet.connect(masterGain);
+
+        masterGain.connect(synthCtx.destination);
+      }
+      if (synthCtx.state === 'suspended') synthCtx.resume().catch(() => {});
+    }
+
+    function triggerOrganBitcrush(durationSec = 1.1) {
+      if (!synthCtx || !dryOrganBus || !crushOrganBus) return;
+      const now = synthCtx.currentTime;
+      bitcrusherNode.curve = makeBitcrushCurve(2.5 + Math.random() * 2);
+
+      dryOrganBus.gain.cancelScheduledValues(now);
+      crushOrganBus.gain.cancelScheduledValues(now);
+      dryOrganBus.gain.setValueAtTime(0.25, now);
+      crushOrganBus.gain.setValueAtTime(0.85, now);
+      dryOrganBus.gain.linearRampToValueAtTime(1.0, now + durationSec);
+      crushOrganBus.gain.linearRampToValueAtTime(0.0, now + durationSec);
+    }
+
+    function playNextGenerativeChord() {
+      if (!synthCtx || !organPlaying) return;
+      if (synthCtx.state === 'suspended') synthCtx.resume().catch(() => {});
+
+      let nextIdx;
+      do {
+        nextIdx = Math.floor(Math.random() * generativeChords.length);
+      } while (nextIdx === lastChordIdx);
+      lastChordIdx = nextIdx;
+
+      const freqs = generativeChords[nextIdx];
+      const holdTime = 3.4 + Math.random() * 2.0;
+      const now = synthCtx.currentTime;
+
+      if (Math.random() < 0.38) {
+        setTimeout(() => triggerOrganBitcrush(0.9 + Math.random() * 0.9), 600 + Math.random() * 1400);
+      }
+
+      freqs.forEach((freq, idx) => {
+        if (idx > 2 && Math.random() < 0.3) return;
+        const octaveMult = (idx > 3 && Math.random() < 0.25) ? 0.5 : 1;
+
+        const osc1 = synthCtx.createOscillator();
+        const osc2 = synthCtx.createOscillator();
+        const subOct = synthCtx.createOscillator();
+        const noteGain = synthCtx.createGain();
+
+        osc1.type = 'sawtooth';
+        osc1.frequency.setValueAtTime(freq * octaveMult, now);
+        osc1.detune.setValueAtTime(-6, now);
+
+        osc2.type = 'sawtooth';
+        osc2.frequency.setValueAtTime(freq * octaveMult, now);
+        osc2.detune.setValueAtTime(6, now);
+
+        subOct.type = 'triangle';
+        subOct.frequency.setValueAtTime(freq * 2 * octaveMult, now);
+
+        const peak = idx === 0 ? 0.16 : 0.08;
+        noteGain.gain.setValueAtTime(0.0001, now);
+        noteGain.gain.linearRampToValueAtTime(peak, now + 1.15);
+        noteGain.gain.setValueAtTime(peak, now + holdTime - 1.2);
+        noteGain.gain.linearRampToValueAtTime(0.0001, now + holdTime + 0.65);
+
+        osc1.connect(noteGain);
+        osc2.connect(noteGain);
+        subOct.connect(noteGain);
+        noteGain.connect(dryOrganBus);
+        noteGain.connect(crushOrganBus);
+
+        osc1.start(now);
+        osc2.start(now);
+        subOct.start(now);
+
+        const stopAt = now + holdTime + 0.7;
+        osc1.stop(stopAt);
+        osc2.stop(stopAt);
+        subOct.stop(stopAt);
+      });
+
+      chordTimer = setTimeout(playNextGenerativeChord, (holdTime - 0.8) * 1000);
+    }
+
+    function startDungeonOrgan() {
+      ensureSynthAudio();
+      if (organPlaying) return;
+      organPlaying = true;
+      playNextGenerativeChord();
+    }
+    function playDoomBell() {
+      try {
+        ensureSynthAudio();
+        const now = synthCtx.currentTime;
+        new Array(73.42, 146.83, 219.5, 352.0).forEach((f, idx) => {
+          const osc = synthCtx.createOscillator();
+          const gain = synthCtx.createGain();
+          osc.type = idx === 0 ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(f, now);
+          gain.gain.setValueAtTime(0.24 / (idx + 1), now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.8);
+          osc.connect(gain);
+          gain.connect(masterGain);
+          osc.start(now);
+          osc.stop(now + 1.85);
+        });
+      } catch (e) {}
+    }
+
+    function playReaperVoice(char) {
+      if (!char || char === ' ' || char === '.' || char === ',') return;
+      ensureSynthAudio();
+      if (!synthCtx || synthCtx.state !== 'running') return;
+
+      const now = synthCtx.currentTime;
+      const voiceOsc = synthCtx.createOscillator();
+      const gravelOsc = synthCtx.createOscillator();
+      const formant = synthCtx.createBiquadFilter();
+      const voiceGain = synthCtx.createGain();
+
+      const basePitch = 58 + Math.random() * 18;
+      voiceOsc.type = 'sawtooth';
+      voiceOsc.frequency.setValueAtTime(basePitch, now);
+      voiceOsc.frequency.exponentialRampToValueAtTime(basePitch * 0.74, now + 0.065);
+
+      gravelOsc.type = 'square';
+      gravelOsc.frequency.setValueAtTime(basePitch * 0.5, now);
+      gravelOsc.frequency.exponentialRampToValueAtTime(basePitch * 0.4, now + 0.065);
+
+      formant.type = 'bandpass';
+      formant.frequency.setValueAtTime(280 + Math.random() * 80, now);
+      formant.Q.value = 2.6;
+
+      voiceGain.gain.setValueAtTime(0.001, now);
+      voiceGain.gain.linearRampToValueAtTime(0.36, now + 0.008);
+      voiceGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.072);
+
+      voiceOsc.connect(formant);
+      gravelOsc.connect(formant);
+      formant.connect(voiceGain);
+      voiceGain.connect(masterGain);
+
+      voiceOsc.start(now);
+      gravelOsc.start(now);
+      voiceOsc.stop(now + 0.075);
+      gravelOsc.stop(now + 0.075);
+    }
+
+    const quoteTextEl = document.getElementById('quote-text');
+    const nextQuoteBtn = document.getElementById('next-quote-btn');
+    let recentHistory = new Array();
+    let typeTimer = null;
+    let currentAssertionText = '';
+
+    function pickNextAssertion() {
+      const maxHistory = Math.max(1, Math.floor(assertions.length / 2));
+      const candidates = assertions
+        .map((_, idx) => idx)
+        .filter((idx) => !recentHistory.includes(idx));
+      const chosenIdx = candidates[Math.floor(Math.random() * candidates.length)];
+      recentHistory.push(chosenIdx);
+      if (recentHistory.length > maxHistory) recentHistory.shift();
+      return assertions[chosenIdx];
+    }
+
+    function renderAssertion(reuseCurrent = false) {
+      clearTimeout(typeTimer);
+      if (!reuseCurrent) currentAssertionText = pickNextAssertion();
+      const fullText = currentAssertionText;
+      quoteTextEl.innerHTML = '<span class="cursor-block"></span>';
+      quoteTextEl.classList.add('spike');
+      setTimeout(() => quoteTextEl.classList.remove('spike'), 220);
+
+      let charPos = 0;
+      function stepType() {
+        if (charPos >= fullText.length) return;
+        const currentChar = fullText[charPos];
+        charPos++;
+
+        quoteTextEl.innerHTML = `${fullText.slice(0, charPos)}<span class="cursor-block"></span>`;
+        playReaperVoice(currentChar);
+
+        let delay = 36;
+        if (currentChar === '.') delay = 250;
+        else if (currentChar === ',') delay = 140;
+        typeTimer = setTimeout(stepType, delay);
+      }
+      stepType();
+    }
+
+    startDungeonOrgan();
+    renderAssertion(false);
+
+    let audioUnlocked = false;
+    const unlockAllAudio = () => {
+      if (audioUnlocked) return;
+      ensureSynthAudio();
+      if (synthCtx && synthCtx.state === 'suspended') {
+        synthCtx.resume().then(() => {
+          audioUnlocked = true;
+          clearTimeout(chordTimer);
+          playNextGenerativeChord();
+          renderAssertion(true);
+        });
+      } else if (synthCtx && synthCtx.state === 'running') {
+        audioUnlocked = true;
+      }
+    };
+    new Array('pointerdown', 'keydown', 'touchstart').forEach(evt => {
+      window.addEventListener(evt, unlockAllAudio, { once: true });
+    });
+
+    if (nextQuoteBtn) {
+      nextQuoteBtn.addEventListener('click', () => {
+        ensureSynthAudio();
+        if (synthCtx && synthCtx.state === 'suspended') synthCtx.resume();
+        audioUnlocked = true;
+        monadGlitch = 14;
+        triggerMoshSpike(40);
+        triggerOrganBitcrush(1.2);
+        playDoomBell();
+        renderAssertion(false);
+      });
+    }
+
+    const escBtn = document.getElementById('esc-btn');
+    if (escBtn) {
+      escBtn.addEventListener('click', (e) => {
+        if (window.parent && window.parent !== window) {
+          e.preventDefault();
+          window.parent.postMessage('neurocol-melting', '*');
+          setTimeout(() => {
+            window.parent.postMessage('chamber-closed', '*');
+          }, 220);
+        }
+      });
+    }
+  </script>
+</body>
+</html>
