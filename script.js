@@ -15,7 +15,7 @@ function resizeCanvas() {
 window.addEventListener('resize', resizeCanvas);
 resizeCanvas();
 
-const palette = ['#6b84ff', '#4a63e8', '#00f0ff', '#ff2a85', '#ff002b', '#161b33'];
+const palette = new Array('#6b84ff', '#4a63e8', '#00f0ff', '#ff2a85', '#ff002b', '#161b33');
 
 function triggerMoshBurst(intensity = 28, duration = 240) {
   moshEnergy = Math.min(54, moshEnergy + intensity);
@@ -68,7 +68,6 @@ window.addEventListener('mousemove', () => {
   if (Math.random() < 0.18) moshEnergy = Math.min(24, moshEnergy + 2);
 });
 
-/* Synthesized Web Audio API Glitch Burst */
 let audioCtx = null;
 function playGlitchSound() {
   try {
@@ -116,7 +115,6 @@ function playGlitchSound() {
   } catch (e) {}
 }
 
-/* Glitch Scramble Reveal for Orbital Nodes */
 const glitchGlyphs = '█▓▒░#@$%&*01/\\<>';
 const buttons = Array.from(document.querySelectorAll('.mosh-btn'));
 
@@ -152,8 +150,6 @@ function decodeButtonsSequence(baseDelay = 220, stagger = 140, totalFrames = 14)
 }
 
 decodeButtonsSequence(220, 140, 14);
-
-/* Seamless Chamber Loader & Navigation */
 function launchSeamlessChamber(url) {
   if (activeChamberFrame) return;
   const iframe = document.createElement('iframe');
@@ -171,7 +167,7 @@ window.addEventListener('message', (e) => {
     moshEnergy = 54;
     triggerMoshBurst(52, 1550);
     decodeButtonsSequence(300, 120, 20);
-  } else if (e.data === 'neurocol-closed') {
+  } else if (e.data === 'neurocol-closed' || e.data === 'chamber-closed') {
     if (activeChamberFrame) {
       activeChamberFrame.remove();
       activeChamberFrame = null;
@@ -180,7 +176,6 @@ window.addEventListener('message', (e) => {
   }
 });
 
-/* Floating Terminal Toast for Locked Modules */
 const glitchToast = document.createElement('div');
 glitchToast.className = 'glitch-toast';
 glitchToast.textContent = '// ACCESS_DENIED :: UNDER CONSTRUCTION';
@@ -203,7 +198,7 @@ buttons.forEach((btn) => {
     e.preventDefault();
     triggerMoshBurst(38);
 
-    if (href.indexOf('neurocol.html') !== -1) {
+    if (href.indexOf('neurocol.html') !== -1 || href.indexOf('doom-comfort.html') !== -1) {
       setTimeout(() => launchSeamlessChamber(href), 160);
     } else {
       setTimeout(() => { window.location.href = href; }, 220);
@@ -211,7 +206,6 @@ buttons.forEach((btn) => {
   });
 });
 
-/* Interactive Centerpiece: Clicking WEINDUP triggers a mosh surge & node re-scramble */
 if (logoStage) {
   logoStage.style.cursor = 'pointer';
   logoStage.addEventListener('click', () => {
@@ -221,7 +215,6 @@ if (logoStage) {
   });
 }
 
-/* Global Cloudflare Visit Counter with Datamosh Decode Effect */
 function scrambleRevealCounter(el, finalText) {
   const glyphs = '█▓▒░#@$%&*01/\\<>';
   const totalFrames = 18;
