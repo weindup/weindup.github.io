@@ -42,9 +42,9 @@ html, body {
 
 .orbital-stage {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  gap: clamp(2.5rem, 6vw, 7.5rem);
+  gap: clamp(2rem, 5vw, 6.5rem);
   width: 92vw;
   max-width: 1680px;
   margin: 0 auto;
@@ -110,19 +110,22 @@ html, body {
   100% { clip-path: inset(80% 0 5% 0); transform: translate(-11px, 1px); }
 }
 
-.orbit-wing { display: flex; flex-direction: column; gap: clamp(2.5rem, 6vh, 7.5rem); }
+.orbit-wing { display: flex; flex-direction: column; gap: clamp(1.45rem, 3.8vh, 2.75rem); }
 .arc-left { justify-self: end; align-items: flex-end; }
-.arc-right { justify-self: start; align-items: flex-start; }
+.arc-right { justify-self: start; align-items: flex-start; padding-right: 1.5rem; }
 
-.wing-label { font-size: 0.7rem; letter-spacing: 0.25em; color: var(--muted); opacity: 0.85; margin-bottom: -0.9rem; }
-.arc-left .wing-label { transform: translateX(70px); }
-.arc-right .wing-label { transform: translateX(-70px); color: #ff7ab8; }
+/* 5-Node Symmetrical Orbital Curve */
+.arc-left .orbit-node:nth-of-type(1),
+.arc-left .orbit-node:nth-of-type(5) { margin-right: 25px; }
+.arc-left .orbit-node:nth-of-type(2),
+.arc-left .orbit-node:nth-of-type(4) { margin-right: 78px; }
+.arc-left .orbit-node:nth-of-type(3) { margin-right: 112px; }
 
-.arc-left .orbit-node:nth-of-type(1), .arc-left .orbit-node:nth-of-type(4) { transform: translateX(75px); }
-.arc-left .orbit-node:nth-of-type(2), .arc-left .orbit-node:nth-of-type(3) { transform: translateX(-95px); }
-
-.arc-right .orbit-node:nth-of-type(1), .arc-right .orbit-node:nth-of-type(4) { transform: translateX(-75px); }
-.arc-right .orbit-node:nth-of-type(2), .arc-right .orbit-node:nth-of-type(3) { transform: translateX(95px); }
+.arc-right .orbit-node:nth-of-type(1),
+.arc-right .orbit-node:nth-of-type(5) { margin-left: 0px; }
+.arc-right .orbit-node:nth-of-type(2),
+.arc-right .orbit-node:nth-of-type(4) { margin-left: 28px; }
+.arc-right .orbit-node:nth-of-type(3) { margin-left: 44px; }
 
 .mosh-btn {
   position: relative;
@@ -157,6 +160,14 @@ html, body {
 }
 
 /* Active vs. Locked Node Hierarchy */
+.mosh-btn:not(.gizmo-btn):not(.locked-node) {
+  box-shadow: 0 0 14px rgba(107, 132, 255, 0.22);
+}
+
+.gizmo-btn:not(.locked-node) {
+  box-shadow: 0 0 14px rgba(255, 42, 133, 0.16);
+}
+
 .mosh-btn.locked-node.emerged {
   opacity: 0.48;
   border-style: dashed;
@@ -169,16 +180,12 @@ html, body {
   border-color: var(--periwinkle);
 }
 
-.gizmo-btn:not(.locked-node) {
-  box-shadow: 0 0 14px rgba(255, 42, 133, 0.16);
-}
-
 @media (max-width: 960px) {
-  .orbital-stage { grid-template-columns: 1fr 1fr; gap: 1.75rem 1rem; margin-bottom: 3rem; }
+  .orbital-stage { grid-template-columns: 1fr 1fr; gap: 1.5rem 1rem; margin-bottom: 3rem; }
   .center-core { grid-column: 1 / -1; order: -1; margin-bottom: 0.5rem; }
   .logo-glitch-stage img { width: min(290px, 72vw); }
-  .arc-left, .arc-right { justify-self: center; align-items: center; }
-  .arc-left .wing-label, .arc-right .wing-label, .orbit-node { transform: none !important; }
+  .arc-left, .arc-right { justify-self: center; align-items: center; padding-right: 0; }
+  .orbit-node { margin-left: 0 !important; margin-right: 0 !important; }
   .mosh-btn { font-size: 0.78rem; padding: 0.55rem 0.9rem; }
 }
 
@@ -246,7 +253,7 @@ html, body {
   }
 }
 
-/* the locked module glitch alert thing */
+/* In-Universe Locked Module Glitch Alert */
 .glitch-toast {
   position: fixed;
   bottom: clamp(4.2rem, 9vh, 6rem);
